@@ -1,0 +1,17 @@
+# The deployable site is the Vite + React frontend in /frontend.
+# The Python/FastAPI backend in /backend is not built or deployed by Netlify.
+[build]
+  base    = "frontend"
+  # Install from the lockfile first so tsc/vite are available even when the
+  # build runs without Netlify's automatic dependency install step.
+  command = "npm ci && npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Client-side routing (react-router BrowserRouter): serve index.html for app routes.
+[[redirects]]
+  from   = "/*"
+  to     = "/index.html"
+  status = 200
