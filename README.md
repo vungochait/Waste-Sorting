@@ -216,6 +216,30 @@ npm run build
 
 Vercel, Cloudflare Pages, GitHub Pages cũng làm tương tự: build trong `frontend/`, xuất bản `dist/`, khai báo `VITE_API_URL` và rewrite mọi đường dẫn về `index.html`.
 
+### Cách đang dùng: backend chạy trên laptop, công khai qua Cloudflare Tunnel (miễn phí)
+
+Hugging Face hiện yêu cầu gói PRO cho Docker Space, nên site Netlify **https://waste-sorting-hgcl.netlify.app** dùng backend chạy ngay trên laptop:
+
+```powershell
+.\start-public.ps1
+```
+
+Script này lần lượt:
+1. Khởi động backend tại cổng 7860, nếu backend chưa chạy.
+2. Mở một Cloudflare quick tunnel và nhận URL công khai dạng `https://<ngẫu-nhiên>.trycloudflare.com`.
+3. Đặt `VITE_API_URL` trên Netlify bằng URL đó và kích hoạt build lại. Sau khoảng 1–2 phút, site dùng backend mới.
+4. Giữ đường hầm mở. Nhấn **Ctrl+C** để dừng.
+
+Lưu ý:
+- **Laptop phải bật và cửa sổ script phải mở** thì các chức năng AI trên site mới hoạt động.
+- **URL đường hầm đổi sau mỗi lần chạy.** Vì vậy script cập nhật Netlify mỗi lần; cứ chạy lại `start-public.ps1` là được.
+- **Cài đặt một lần:**
+  ```powershell
+  winget install Cloudflare.cloudflared
+  npm install -g netlify-cli
+  netlify login
+  ```
+
 ## 7. API
 
 | Method | Endpoint | Mô tả |
