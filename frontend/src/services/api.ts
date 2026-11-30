@@ -16,7 +16,7 @@ import type {
 const BASE = (import.meta.env.VITE_API_URL ?? '').trim().replace(/\/$/, '')
 
 /** Mô tả backend đang dùng, để hiển thị trong thông báo lỗi. */
-export const API_TARGET = BASE || 'proxy của Vite (/api)'
+export const API_TARGET = BASE || (import.meta.env.DEV ? 'proxy của Vite (/api)' : 'chưa đặt VITE_API_URL')
 
 export const apiUrl = (path: string) => `${BASE}${path}`
 export const assetUrl = (path: string | null | undefined) => (path ? `${BASE}${path}` : '')
@@ -60,8 +60,25 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       message: `Không kết nối được backend (${API_TARGET}). Hãy chắc chắn FastAPI đang chạy và VITE_API_URL đúng.`,
     })
   }
+  ensureBackendResponse(res)
   if (!res.ok) throw await parseError(res)
   return (await res.json()) as T
+}
+
+/**
+ * Trên host tĩnh (Netlify…) chưa đặt VITE_API_URL, /api/* trả về index.html thay vì JSON của FastAPI.
+ * Báo lỗi rõ ràng thay vì "Unexpected token <".
+ */
+function ensureBackendResponse(res: Response) {
+  const type = res.headers.get('content-type') ?? ''
+  if (type.includes('text/html')) {
+    throw new ApiError(0, {
+      code: 'BACKEND_UNREACHABLE',
+      message: BASE
+        ? `Địa chỉ ${BASE} không phải backend EcoAI (nhận được trang HTML). Kiểm tra lại VITE_API_URL.`
+        : 'Chưa cấu hình backend: đặt biến môi trường VITE_API_URL (URL FastAPI, vd: https://<user>-<space>.hf.space) rồi build lại frontend.',
+    })
+  }
 }
 
 const fileForm = (file: Blob, name = 'image.jpg', extra: Record<string, string> = {}) => {
@@ -108,6 +125,7 @@ export const api = {
       if ((err as Error).name === 'AbortError') throw err
       throw new ApiError(0, { code: 'BACKEND_UNREACHABLE', message: `Không kết nối được backend (${API_TARGET}).` })
     }
+    ensureBackendResponse(res)
     if (!res.ok) throw await parseError(res)
     if (!res.body) throw new ApiError(500, { code: 'STREAM_UNSUPPORTED', message: 'Trình duyệt không hỗ trợ đọc luồng.' })
 
