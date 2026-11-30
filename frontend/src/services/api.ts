@@ -12,7 +12,11 @@ import type {
   SystemStatus,
 } from './types'
 
-const BASE = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')
+/** Backend lấy từ VITE_API_URL lúc build. Để trống: dùng cùng origin (proxy của Vite khi dev). */
+const BASE = (import.meta.env.VITE_API_URL ?? '').trim().replace(/\/$/, '')
+
+/** Mô tả backend đang dùng, để hiển thị trong thông báo lỗi. */
+export const API_TARGET = BASE || 'proxy của Vite (/api)'
 
 export const apiUrl = (path: string) => `${BASE}${path}`
 export const assetUrl = (path: string | null | undefined) => (path ? `${BASE}${path}` : '')
@@ -53,7 +57,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     if ((err as Error).name === 'AbortError') throw err
     throw new ApiError(0, {
       code: 'BACKEND_UNREACHABLE',
-      message: 'Không kết nối được backend. Hãy chắc chắn FastAPI đang chạy (mặc định http://127.0.0.1:8000).',
+      message: `Không kết nối được backend (${API_TARGET}). Hãy chắc chắn FastAPI đang chạy và VITE_API_URL đúng.`,
     })
   }
   if (!res.ok) throw await parseError(res)
@@ -102,7 +106,7 @@ export const api = {
       })
     } catch (err) {
       if ((err as Error).name === 'AbortError') throw err
-      throw new ApiError(0, { code: 'BACKEND_UNREACHABLE', message: 'Không kết nối được backend FastAPI.' })
+      throw new ApiError(0, { code: 'BACKEND_UNREACHABLE', message: `Không kết nối được backend (${API_TARGET}).` })
     }
     if (!res.ok) throw await parseError(res)
     if (!res.body) throw new ApiError(500, { code: 'STREAM_UNSUPPORTED', message: 'Trình duyệt không hỗ trợ đọc luồng.' })

@@ -1,6 +1,7 @@
 import { Zap } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useSystemStatus } from '../hooks/useSystemStatus'
+import { API_TARGET } from '../services/api'
 import type { ModelState } from '../services/types'
 
 const STATE_LABEL: Record<ModelState, { text: string; dot: string }> = {
@@ -18,7 +19,7 @@ export function ModelStatusCard() {
     return (
       <Link to="/settings" className="block rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-800 hover:bg-red-100">
         <span className="font-semibold">Mất kết nối backend</span>
-        <span className="mt-0.5 block text-xs text-red-700">Chạy FastAPI tại cổng 8000</span>
+        <span className="mt-0.5 block break-all text-xs text-red-700">{API_TARGET}</span>
       </Link>
     )
   }

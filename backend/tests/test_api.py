@@ -118,3 +118,24 @@ def test_mask_utils():
     assert area == 40 * 50 and abs(ratio - 0.2) < 1e-6
     polys = mask_to_polygons(mask)
     assert len(polys) == 1 and len(polys[0]) >= 4
+
+
+def test_cors_allows_any_origin(client):
+    r = client.options("/api/health", headers={
+        "Origin": "https://my-frontend.example",
+        "Access-Control-Request-Method": "POST",
+    })
+    assert r.status_code == 200
+    assert r.headers["access-control-allow-origin"] == "*"
+    r = client.get("/api/health", headers={"Origin": "https://another.example"})
+    assert r.headers["access-control-allow-origin"] == "*"
+
+
+def test_port_from_env(monkeypatch):
+    from app.config import Settings
+
+    monkeypatch.delenv("API_PORT", raising=False)
+    monkeypatch.delenv("PORT", raising=False)
+    assert Settings(_env_file=None).port == 7860
+    monkeypatch.setenv("PORT", "9123")
+    assert Settings(_env_file=None).port == 9123

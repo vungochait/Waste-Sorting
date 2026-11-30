@@ -1,6 +1,6 @@
 import { AlertTriangle, PackageX, ServerCrash, Settings } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { ApiError } from '../services/api'
+import { API_TARGET, ApiError } from '../services/api'
 
 /** Hiển thị lỗi từ API. Với lỗi thiếu model: hiển thị rõ đường dẫn và từng bước cấu hình. */
 export function ErrorPanel({ error, onRetry }: { error: ApiError | Error; onRetry?: () => void }) {
@@ -35,11 +35,18 @@ export function ErrorPanel({ error, onRetry }: { error: ApiError | Error; onRetr
             <p className="mt-2 break-all font-mono text-xs text-slate-700">backend/{body.path}</p>
           )}
           {unreachable && (
-            <pre className="mt-3 overflow-x-auto rounded-xl bg-slate-900 p-3 font-mono text-xs leading-relaxed text-slate-100">
+            <>
+              <p className="mt-2 text-sm text-slate-700">
+                Backend đang cấu hình: <code className="break-all font-mono text-xs">{API_TARGET}</code>. Chạy backend cục bộ:
+              </p>
+              <pre className="mt-2 overflow-x-auto rounded-xl bg-slate-900 p-3 font-mono text-xs leading-relaxed text-slate-100">
 {`cd backend
-.venv\\Scripts\\activate
-uvicorn app.main:app --host 127.0.0.1 --port 8000`}
-            </pre>
+.venv\\Scripts\\python.exe run.py   # cổng lấy từ PORT, mặc định 7860`}
+              </pre>
+              <p className="mt-2 text-sm text-slate-700">
+                Backend ở nơi khác (vd: Hugging Face Spaces)? Đặt <code className="font-mono text-xs">VITE_API_URL</code> trong <code className="font-mono text-xs">frontend/.env</code> rồi build/chạy lại frontend.
+              </p>
+            </>
           )}
           {body?.guide && body.guide.length > 0 && (
             <ol className="mt-3 flex list-decimal flex-col gap-1.5 pl-5 text-sm leading-relaxed text-slate-800">

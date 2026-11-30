@@ -50,6 +50,8 @@ ecoai/
 │   ├── scripts/          download_weights.py, check_env.py
 │   ├── tests/            pytest
 │   ├── uploads/          ảnh đã phân tích
+│   ├── Dockerfile        image cho Hugging Face Spaces (cổng 7860)
+│   ├── README.md         cấu hình Space + hướng dẫn triển khai
 │   └── requirements.txt
 ├── database/             ecoai.db (SQLite, tự tạo) + schema.sql tham khảo
 ├── setup.ps1 · start-backend.ps1 · start-frontend.ps1
@@ -168,7 +170,7 @@ Trang **Cài đặt** trên web cũng hiển thị trạng thái từng model, t
 Mở hai cửa sổ terminal:
 
 ```powershell
-.\start-backend.ps1      # = cd backend; .venv\Scripts\activate; uvicorn app.main:app --host 127.0.0.1 --port 8000
+.\start-backend.ps1      # = cd backend; .venv\Scripts\python.exe run.py   (cổng = PORT, mặc định 7860)
 ```
 
 ```powershell
@@ -176,7 +178,9 @@ Mở hai cửa sổ terminal:
 ```
 
 - Web: http://localhost:5173
-- Tài liệu API (Swagger): http://127.0.0.1:8000/docs
+- Tài liệu API (Swagger): http://127.0.0.1:7860/docs
+
+Backend đọc cổng từ biến môi trường `PORT` (mặc định **7860**, trùng với Hugging Face Spaces) và cho phép **mọi origin** gọi API (`CORS_ORIGINS=*`). Frontend lấy địa chỉ backend từ `VITE_API_URL`. Khi chạy cục bộ để trống biến này, Vite sẽ chuyển `/api` tới `http://127.0.0.1:7860`.
 
 Camera chỉ hoạt động trên `localhost` hoặc HTTPS (quy định bảo mật của trình duyệt). Để dùng điện thoại trong cùng mạng LAN, chạy frontend qua HTTPS hoặc build rồi phục vụ sau một reverse proxy có TLS.
 
@@ -188,7 +192,29 @@ npm run build            # tạo frontend/dist
 npm run preview          # thử bản build tại http://localhost:4173 (proxy /api tới backend)
 ```
 
-Trên Netlify, `netlify.toml` ở gốc repository chỉ định `frontend/` là thư mục build và xuất bản `frontend/dist/`. Cấu hình này chỉ triển khai giao diện; các tính năng gọi API cần một backend FastAPI chạy qua HTTPS. Đặt `VITE_API_URL` thành URL gốc của backend khi build frontend và cho phép origin của frontend trong cấu hình CORS của backend.
+### Triển khai: backend trên Hugging Face Spaces, frontend tách riêng
+
+**Backend** đã có sẵn `backend/Dockerfile` (Python 3.12, PyTorch CPU, cổng 7860, user UID 1000) và `backend/README.md` (khai báo `sdk: docker`, `app_port: 7860`). Đẩy **nội dung thư mục `backend/`** vào gốc repo của một Docker Space. Các bước chi tiết, build args (`SAM_MODEL`, `YOLO_COCO`) và biến môi trường nằm trong [backend/README.md](backend/README.md).
+
+Chạy thử Docker trên máy:
+
+```bash
+cd backend
+docker build -t ecoai-backend .
+docker run -p 7860:7860 ecoai-backend
+```
+
+**Frontend** build với URL của Space rồi đưa thư mục `frontend/dist` lên dịch vụ tĩnh (Vercel, Netlify, GitHub Pages, Cloudflare Pages…):
+
+```powershell
+cd frontend
+$env:VITE_API_URL = "https://<user>-<space>.hf.space"
+npm run build
+```
+
+**Netlify:** `netlify.toml` ở gốc repository đã chỉ định `frontend/` là thư mục build, xuất bản `frontend/dist/` và chuyển mọi đường dẫn về `index.html` cho React Router. Cấu hình này chỉ triển khai giao diện. Vào **Site configuration → Environment variables**, đặt `VITE_API_URL` bằng URL HTTPS của backend (ví dụ Space ở trên), rồi deploy lại. Biến này được nhúng vào lúc build, nên đổi URL thì phải build lại. Backend cho phép mọi origin (`CORS_ORIGINS=*`). Muốn giới hạn, đặt `CORS_ORIGINS` thành domain Netlify của bạn.
+
+Vercel, Cloudflare Pages, GitHub Pages cũng làm tương tự: build trong `frontend/`, xuất bản `dist/`, khai báo `VITE_API_URL` và rewrite mọi đường dẫn về `index.html`.
 
 ## 7. API
 
@@ -242,7 +268,7 @@ Frontend: `npm run typecheck` và `npm run build`.
 
 | Hiện tượng | Cách xử lý |
 |---|---|
-| “Không kết nối được backend” | Backend chưa chạy hoặc khác cổng. Chạy `start-backend.ps1`; nếu đổi cổng thì sửa `BACKEND_URL` trong `frontend/.env`. |
+| “Không kết nối được backend” | Backend chưa chạy, khác cổng hoặc `VITE_API_URL` sai. Chạy `start-backend.ps1`. Nếu đổi `PORT` thì sửa `BACKEND_URL` trong `frontend/.env`; nếu backend ở xa thì kiểm tra `VITE_API_URL`. |
 | “Chưa có model weights YOLO/SAM” | Làm theo mục 5, rồi bấm **Tải lại model** trong Cài đặt. |
 | Trang Cài đặt báo CUDA “không” dù có GPU | Bạn đang dùng PyTorch bản CPU. Cài lại bằng dòng `--index-url …/cu124`. |
 | Camera không bật | Cho phép quyền camera trên trình duyệt; chỉ chạy trên `localhost`/HTTPS. |

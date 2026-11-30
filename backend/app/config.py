@@ -4,6 +4,7 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import AliasChoices, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
@@ -20,9 +21,12 @@ class Settings(BaseSettings):
     app_name: str = "EcoAI – Smart Waste Classification"
     app_version: str = "1.0.0"
 
-    api_host: str = "127.0.0.1"
-    api_port: int = 8000
-    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+    # 0.0.0.0 để chạy được trong Docker / Hugging Face Spaces
+    api_host: str = "0.0.0.0"
+    # Cổng đọc từ biến môi trường PORT (Hugging Face Spaces dùng 7860); API_PORT vẫn được chấp nhận.
+    port: int = Field(7860, validation_alias=AliasChoices("PORT", "API_PORT"))
+    # "*" = cho phép mọi origin; hoặc danh sách cách nhau bởi dấu phẩy
+    cors_origins: str = "*"
 
     # Để trống -> SQLite tại <project>/database/ecoai.db
     database_url: str = ""
@@ -59,7 +63,12 @@ class Settings(BaseSettings):
 
     @property
     def cors_list(self) -> list[str]:
-        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+        origins = [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+        return ["*"] if not origins or "*" in origins else origins
+
+    @property
+    def cors_allow_all(self) -> bool:
+        return self.cors_list == ["*"]
 
     @property
     def extensions(self) -> set[str]:
