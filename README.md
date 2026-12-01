@@ -230,7 +230,7 @@ Script này lần lượt:
 1. Khởi động backend tại cổng 7860, nếu backend chưa chạy.
 2. Mở một Cloudflare quick tunnel và nhận URL công khai dạng `https://<ngẫu-nhiên>.trycloudflare.com`.
 3. Đặt `VITE_API_URL` trên Netlify bằng URL đó và kích hoạt build lại. Sau khoảng 1–2 phút, site dùng backend mới.
-4. Giữ đường hầm mở. Nhấn **Ctrl+C** để dừng.
+4. Cứ 30 giây kiểm tra đường hầm một lần. Đường hầm tạm của Cloudflare bị xóa khi mất mạng hoặc máy ngủ; khi đó script **tự mở đường hầm mới và cập nhật Netlify**. Nhấn **Ctrl+C** để dừng.
 
 Lưu ý:
 - **Laptop phải bật và cửa sổ script phải mở** thì các chức năng AI trên site mới hoạt động.
