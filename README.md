@@ -221,8 +221,10 @@ Vercel, Cloudflare Pages, GitHub Pages cũng làm tương tự: build trong `fro
 Hugging Face hiện yêu cầu gói PRO cho Docker Space, nên site Netlify **https://waste-sorting-hgcl.netlify.app** dùng backend chạy ngay trên laptop:
 
 ```powershell
-.\start-public.ps1
+cd U:\water\ecoai; .\start-public.cmd
 ```
+
+Có thể nhấp đúp vào `start-public.cmd`. File `.cmd` tự bỏ qua chính sách *"running scripts is disabled on this system"* mà Windows áp cho file `.ps1`. Cách tương đương: `powershell -ExecutionPolicy Bypass -File .\start-public.ps1`.
 
 Script này lần lượt:
 1. Khởi động backend tại cổng 7860, nếu backend chưa chạy.
