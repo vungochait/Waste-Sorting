@@ -46,6 +46,19 @@ class Settings(BaseSettings):
     yolo_imgsz: int = 640
     yolo_max_det: int = 50
     class_map: str = "ai/yolo/class_map.yaml"
+    # Model YOLO phụ chạy song song với model rác (mặc định COCO 80 lớp): nhận diện con người,
+    # đồ điện tử và nhiều vật dụng khác mà model rác không biết. Để trống để tắt.
+    yolo_extra_weights: str = "ai/weights/yolo/yolov8s.pt"
+    # Chỉ giữ các lớp này của model phụ (phân cách bằng dấu phẩy); để trống = giữ mọi lớp.
+    yolo_extra_classes: str = (
+        "person,cell phone,laptop,keyboard,mouse,remote,tv,microwave,oven,toaster,refrigerator,hair drier,"
+        "bottle,wine glass,cup,fork,knife,spoon,bowl,banana,apple,orange,broccoli,carrot,sandwich,pizza,"
+        "hot dog,donut,cake,book,scissors,toothbrush,vase,handbag,backpack,suitcase,umbrella,teddy bear"
+    )
+
+    @property
+    def yolo_extra_class_list(self) -> list[str]:
+        return [c.strip() for c in self.yolo_extra_classes.split(",") if c.strip()]
 
     sam_enabled: bool = True
     # ultralytics (SAM, SAM 2, SAM 2.1 qua Ultralytics) | sam2 (thư viện gốc của Meta)

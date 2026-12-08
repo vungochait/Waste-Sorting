@@ -9,7 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import DetectionHistory, Statistics
-from app.services.categories import CATEGORIES, CATEGORY_IDS
+from app.services.categories import CATEGORIES, CATEGORY_IDS, is_waste
 
 
 def get_statistics(db: Session, days: int = 14) -> dict[str, Any]:
@@ -55,6 +55,8 @@ def get_statistics(db: Session, days: int = 14) -> dict[str, Any]:
     confidences: list[float] = []
     for r in history_rows:
         for o in r.detected_objects or []:
+            if not is_waste(o.get("category")):
+                continue
             key = str(o.get("name") or o.get("label"))
             labels[key] += 1
             label_meta.setdefault(key, {"label": str(o.get("label", key)), "category": str(o.get("category", "other"))})

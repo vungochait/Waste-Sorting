@@ -1,7 +1,9 @@
 """Pipeline YOLO + SAM.
 
 1. YOLO phát hiện vật thể -> bounding box, nhãn, độ tin cậy.
-2. Nhãn được ánh xạ sang 6 nhóm rác (class_map.yaml).
+   Nếu có model YOLO phụ (COCO), nó chạy song song để nhận thêm con người, đồ điện tử và vật dụng
+   phổ biến; kết quả hai model được gộp lại (merge_detections).
+2. Nhãn được ánh xạ sang 6 nhóm rác (class_map.yaml); con người thuộc nhóm "person" (không phải rác).
 3. Bounding box được gửi cho SAM làm prompt -> segmentation mask cho từng vật thể.
 4. Mask -> polygon + diện tích tương đối.
 Không có bất kỳ kết quả giả lập nào: nếu model chưa sẵn sàng, hàm sẽ ném ModelUnavailableError.
@@ -15,7 +17,9 @@ from typing import Any, Iterator, Optional
 
 import numpy as np
 
+from app.config import get_settings
 from app.services import class_map, image_cache
+from app.services.categories import is_waste
 from app.services.model_manager import manager
 from app.services.runtime_settings import get_runtime
 from app.utils.errors import EcoAIError, ModelUnavailableError
@@ -28,17 +32,50 @@ def _ms(start: float) -> float:
     return round((time.perf_counter() - start) * 1000, 1)
 
 
-def detect_objects(image: np.ndarray) -> tuple[list[dict[str, Any]], float]:
-    yolo = manager.require_yolo()
-    rt = get_runtime()
-    t0 = time.perf_counter()
-    detections = yolo.detect(image, conf=rt.yolo_conf, iou=rt.yolo_iou, imgsz=rt.yolo_imgsz, max_det=rt.yolo_max_det)
-    elapsed = _ms(t0)
+# Nhóm mà model phụ biết rõ hơn model rác (model rác chỉ đoán được vật liệu của các vật này).
+EXTRA_PRIORITY = {"person", "ewaste", "hazardous"}
+
+
+def _iou(a: list[float], b: list[float]) -> float:
+    ix = max(0.0, min(a[2], b[2]) - max(a[0], b[0]))
+    iy = max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
+    inter = ix * iy
+    union = (a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - inter
+    return inter / union if union > 0 else 0.0
+
+
+def merge_detections(primary: list[dict[str, Any]], extra: list[dict[str, Any]],
+                     blockers: Optional[list[list[float]]] = None, iou_thr: float = 0.5) -> list[dict[str, Any]]:
+    """Gộp kết quả model rác (primary) và model phụ (extra).
+
+    Khi hai box trùng nhau (IoU >= iou_thr): nếu model phụ nói đó là người / đồ điện tử / đồ nguy hại thì
+    giữ model phụ (model rác không có các lớp này); ngược lại giữ model rác vì nó chuyên về vật liệu.
+    blockers: box của vật model phụ nhận ra nhưng không phải rác (xe buýt, ô tô, ghế…). Model rác chỉ học
+    ảnh rác chụp cận nên hay gọi nhầm cả chiếc xe là "paper"; box rác trùng blocker sẽ bị bỏ.
+    """
+    kept = [p for p in primary if not any(_iou(p["bbox"], b) >= iou_thr for b in blockers or [])]
+    added: list[dict[str, Any]] = []
+    for e in extra:
+        overlap = [p for p in kept if _iou(p["bbox"], e["bbox"]) >= iou_thr]
+        if not overlap:
+            added.append(e)
+        elif e["category"] in EXTRA_PRIORITY:
+            drop = {id(p) for p in overlap}
+            kept = [p for p in kept if id(p) not in drop]
+            added.append(e)
+    merged = sorted(kept + added, key=lambda o: o["confidence"], reverse=True)
+    for i, o in enumerate(merged):
+        o["id"] = i
+    return merged
+
+
+def _to_objects(detections, source: str) -> list[dict[str, Any]]:
     objects: list[dict[str, Any]] = []
     for i, d in enumerate(detections):
         guide = class_map.classify(d.label)
         objects.append({
             "id": i,
+            "source": source,
             "label": d.label,
             "name": guide["name"],
             "category": guide["category"],
@@ -52,7 +89,23 @@ def detect_objects(image: np.ndarray) -> tuple[list[dict[str, Any]], float]:
             "recommendation": guide["recommendation"],
             "bin": guide["bin"],
         })
-    return objects, elapsed
+    return objects
+
+
+def detect_objects(image: np.ndarray) -> tuple[list[dict[str, Any]], float]:
+    yolo = manager.require_yolo()
+    rt = get_runtime()
+    kw = dict(conf=rt.yolo_conf, iou=rt.yolo_iou, imgsz=rt.yolo_imgsz, max_det=rt.yolo_max_det)
+    t0 = time.perf_counter()
+    objects = _to_objects(yolo.detect(image, **kw), "waste")
+    extra = manager.extra_yolo()
+    if extra is not None:
+        wanted = {n.lower() for n in get_settings().yolo_extra_class_list}
+        found = extra.detect(image, **kw)  # mọi lớp: lớp không dùng vẫn giúp loại nhận diện nhầm
+        keep = [d for d in found if not wanted or d.label.lower() in wanted]
+        blockers = [d.bbox for d in found if wanted and d.label.lower() not in wanted]
+        objects = merge_detections(objects, _to_objects(keep, "general"), blockers)
+    return objects, _ms(t0)
 
 
 def segment_boxes(image: np.ndarray, boxes: list[list[float]]) -> tuple[list[dict[str, Any]], float]:
@@ -87,18 +140,27 @@ def segment_boxes(image: np.ndarray, boxes: list[list[float]]) -> tuple[list[dic
 
 
 def summarize(objects: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    counts = Counter(o["category"] for o in objects)
+    counts = Counter(o["category"] for o in objects if is_waste(o["category"]))
     return [{"category": c, "count": n} for c, n in counts.most_common()]
 
 
 def dominant_category(objects: list[dict[str, Any]]) -> Optional[str]:
-    if not objects:
-        return None
     score: dict[str, tuple[int, float]] = {}
     for o in objects:
+        if not is_waste(o["category"]):
+            continue
         n, s = score.get(o["category"], (0, 0.0))
         score[o["category"]] = (n + 1, s + o["confidence"])
-    return max(score.items(), key=lambda kv: kv[1])[0]
+    return max(score.items(), key=lambda kv: kv[1])[0] if score else None
+
+
+def _message(objects: list[dict[str, Any]]) -> Optional[str]:
+    if any(is_waste(o["category"]) for o in objects):
+        return None
+    if objects:
+        return "Chỉ thấy con người trong ảnh, không phát hiện vật thể rác nào."
+    return ("Không phát hiện vật thể rác nào ở ngưỡng tin cậy hiện tại. Thử chụp gần hơn, đủ sáng, "
+            "hoặc giảm ngưỡng confidence trong Cài đặt.")
 
 
 def analyze_events(image: np.ndarray, *, filename: Optional[str], source: str = "upload",
@@ -158,9 +220,7 @@ def analyze_events(image: np.ndarray, *, filename: Optional[str], source: str = 
             "segmented": segmented,
             "timings": timings,
             "model": manager.model_info(),
-            "message": None if objects else
-            "Không phát hiện vật thể rác nào ở ngưỡng tin cậy hiện tại. Thử chụp gần hơn, đủ sáng, "
-            "hoặc giảm ngưỡng confidence trong Cài đặt.",
+            "message": _message(objects),
         }}
     except (EcoAIError, ModelUnavailableError) as exc:
         yield {"type": "error", "status_code": exc.status_code, "error": exc.to_dict()}

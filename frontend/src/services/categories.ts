@@ -1,5 +1,5 @@
-import { AlertTriangle, Cpu, HelpCircle, Leaf, Recycle, Trash2, type LucideIcon } from 'lucide-react'
-import type { CategoryId } from './types'
+import { AlertTriangle, Cpu, HelpCircle, Leaf, Recycle, Trash2, User, type LucideIcon } from 'lucide-react'
+import type { CategoryId, WasteCategoryId } from './types'
 
 export interface CategoryMeta {
   id: CategoryId
@@ -16,7 +16,8 @@ export interface CategoryMeta {
   examples: string[]
 }
 
-export const CATEGORY_ORDER: CategoryId[] = ['organic', 'recyclable', 'nonrecyclable', 'hazardous', 'ewaste', 'other']
+/** 6 nhóm rác (không gồm 'person'). */
+export const CATEGORY_ORDER: WasteCategoryId[] = ['organic', 'recyclable', 'nonrecyclable', 'hazardous', 'ewaste', 'other']
 
 export const CATEGORY_META: Record<CategoryId, CategoryMeta> = {
   organic: {
@@ -55,7 +56,15 @@ export const CATEGORY_META: Record<CategoryId, CategoryMeta> = {
     bin: 'Cần kiểm tra thủ công',
     examples: ['Vật thể chưa xác định được nhóm'],
   },
+  person: {
+    id: 'person', name: 'Con người', short: 'Người', nameEn: 'Person',
+    color: '#EC4899', ink: '#BE185D', soft: '#FCE7F3', icon: User,
+    bin: 'Không phải rác',
+    examples: ['Người trong khung hình'],
+  },
 }
+
+export const isWaste = (id: string | null | undefined) => id !== 'person'
 
 export const categoryMeta = (id: string | null | undefined): CategoryMeta =>
   CATEGORY_META[(id as CategoryId) ?? 'other'] ?? CATEGORY_META.other

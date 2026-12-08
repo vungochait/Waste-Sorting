@@ -136,3 +136,28 @@ cable: cable
 wire: cable
 electric_wire: cable
 charger: {category: ewaste, name: Sạc điện thoại}
+microwave: {category: ewaste, name: Lò vi sóng}
+oven: {category: ewaste, name: Lò nướng}
+toaster: {category: ewaste, name: Máy nướng bánh mì}
+refrigerator: {category: ewaste, name: Tủ lạnh}
+hair_drier: {category: ewaste, name: Máy sấy tóc}
+
+# --- Vật dụng khác (lớp COCO của model phụ) ---
+wine_glass: {category: recyclable, name: Ly thủy tinh}
+cup: {category: nonrecyclable, name: Cốc / ly dùng một lần}
+fork: {category: nonrecyclable, name: Nĩa}
+knife: {category: nonrecyclable, name: Dao}
+spoon: {category: nonrecyclable, name: Thìa}
+bowl: {category: nonrecyclable, name: Bát / tô}
+book: {category: recyclable, name: Sách / vở cũ}
+scissors: {category: recyclable, name: Kéo (kim loại)}
+toothbrush: {category: nonrecyclable, name: Bàn chải đánh răng}
+vase: ceramic
+handbag: {category: nonrecyclable, name: Túi xách cũ}
+backpack: {category: nonrecyclable, name: Ba lô cũ}
+suitcase: {category: nonrecyclable, name: Va li cũ}
+umbrella: {category: nonrecyclable, name: Ô / dù hỏng}
+teddy_bear: {category: nonrecyclable, name: Thú bông}
+
+# --- Không phải rác ---
+person: {category: person, name: Con người}

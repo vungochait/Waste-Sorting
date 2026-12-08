@@ -106,8 +106,32 @@ CATEGORIES: list[dict[str, Any]] = [
     },
 ]
 
-CATEGORY_BY_ID: dict[str, dict[str, Any]] = {c["id"]: c for c in CATEGORIES}
+# Nhóm "không phải rác": vẫn hiển thị trên ảnh nhưng không tính vào thống kê rác.
+NON_WASTE_CATEGORIES: list[dict[str, Any]] = [
+    {
+        "id": "person",
+        "name": "Con người",
+        "name_en": "Person",
+        "color": "#EC4899",
+        "ink": "#BE185D",
+        "icon": "user",
+        "bin": "Không phải rác",
+        "examples": ["Người trong khung hình"],
+        "instructions": [
+            "Đây là con người, không phải rác – không tính vào thống kê.",
+            "Hãy để vật cần phân loại nằm riêng, rõ ràng trong khung hình.",
+        ],
+        "recommendation": "Khi chụp rác, tránh để người che khuất vật thể để AI nhận diện chính xác hơn.",
+    },
+]
+
+CATEGORY_BY_ID: dict[str, dict[str, Any]] = {c["id"]: c for c in CATEGORIES + NON_WASTE_CATEGORIES}
 CATEGORY_IDS = [c["id"] for c in CATEGORIES]
+NON_WASTE_IDS = {c["id"] for c in NON_WASTE_CATEGORIES}
+
+
+def is_waste(category: str | None) -> bool:
+    return category not in NON_WASTE_IDS
 
 # Hướng dẫn chi tiết theo loại vật thể. "instructions"/"recommendation" bỏ trống sẽ dùng của nhóm.
 LABEL_GUIDES: dict[str, dict[str, Any]] = {

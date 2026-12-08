@@ -1,9 +1,13 @@
-export type CategoryId = 'organic' | 'recyclable' | 'nonrecyclable' | 'hazardous' | 'ewaste' | 'other'
+export type WasteCategoryId = 'organic' | 'recyclable' | 'nonrecyclable' | 'hazardous' | 'ewaste' | 'other'
+/** 'person' không phải rác: chỉ hiển thị trên ảnh, không tính vào thống kê. */
+export type CategoryId = WasteCategoryId | 'person'
 
 export type Polygon = [number, number][]
 
 export interface DetectedObject {
   id: number
+  /** waste = model rác, general = model phụ (COCO) */
+  source?: 'waste' | 'general'
   label: string
   name: string
   category: CategoryId
@@ -20,6 +24,7 @@ export interface DetectedObject {
 
 export interface ModelInfo {
   yolo: string
+  yolo_extra?: string | null
   sam: string | null
   sam_backend: string
   device: string
@@ -169,6 +174,7 @@ export interface SystemStatus {
       gpu_name: string | null
     }
     yolo: ModelSlotStatus
+    yolo_extra?: ModelSlotStatus
     sam: ModelSlotStatus
   }
   runtime: RuntimeSettings

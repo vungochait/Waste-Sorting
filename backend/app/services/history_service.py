@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.database import SessionLocal
 from app.models import DetectionHistory, Statistics
+from app.services.categories import is_waste
 from app.utils.errors import NotFoundError
 from app.utils.image import delete_image, image_url, save_image
 
@@ -33,7 +34,8 @@ def save_analysis(*, image: np.ndarray, filename: Optional[str], objects: list[d
     rel_path = save_image(image)
     h, w = image.shape[:2]
     today = datetime.now().date()
-    confs = [o["confidence"] for o in objects]
+    waste = [o for o in objects if is_waste(o.get("category"))]  # không tính con người vào thống kê
+    confs = [o["confidence"] for o in waste]
     with SessionLocal() as db:
         record = DetectionHistory(
             image_path=rel_path,
@@ -41,7 +43,7 @@ def save_analysis(*, image: np.ndarray, filename: Optional[str], objects: list[d
             width=w,
             height=h,
             detected_objects=objects,
-            object_count=len(objects),
+            object_count=len(waste),
             category=category,
             confidence=round(sum(confs) / len(confs), 4) if confs else None,
             source=source,
@@ -50,7 +52,7 @@ def save_analysis(*, image: np.ndarray, filename: Optional[str], objects: list[d
             detection_date=today,
         )
         db.add(record)
-        _adjust_stats(db, today, Counter(o["category"] for o in objects), +1)
+        _adjust_stats(db, today, Counter(o["category"] for o in waste), +1)
         db.commit()
         return {"id": record.id, "image_url": image_url(rel_path)}
 
@@ -110,7 +112,7 @@ def get_history(db: Session, history_id: int) -> DetectionHistory:
 
 def delete_history(db: Session, history_id: int) -> None:
     r = get_history(db, history_id)
-    counts = Counter(o.get("category", "other") for o in (r.detected_objects or []))
+    counts = Counter(o.get("category", "other") for o in (r.detected_objects or []) if is_waste(o.get("category")))
     _adjust_stats(db, r.detection_date, counts, -1)
     path = r.image_path
     db.delete(r)

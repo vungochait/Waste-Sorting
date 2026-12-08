@@ -27,6 +27,9 @@ export function ModelStatusCard() {
   const rows = status
     ? [
         { name: 'YOLO', file: status.models.yolo.weights.split('/').pop(), state: status.models.yolo.state },
+        ...(status.models.yolo_extra && status.models.yolo_extra.state !== 'disabled'
+          ? [{ name: 'YOLO phụ', file: status.models.yolo_extra.weights.split('/').pop(), state: status.models.yolo_extra.state }]
+          : []),
         { name: 'SAM', file: status.models.sam.weights.split('/').pop(), state: status.models.sam.state },
       ]
     : []

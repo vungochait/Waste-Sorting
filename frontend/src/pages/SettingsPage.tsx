@@ -151,6 +151,9 @@ export default function SettingsPage() {
 
           <div className="grid gap-4 lg:grid-cols-2">
             <ModelCard title="YOLO · Object Detection" subtitle="Phát hiện vật thể, bounding box, nhãn, độ tin cậy" slot={status.models.yolo} />
+            {status.models.yolo_extra && status.models.yolo_extra.state !== 'disabled' && (
+              <ModelCard title="YOLO phụ · COCO" subtitle="Con người, đồ điện tử và vật dụng phổ biến; loại bỏ nhận diện nhầm" slot={status.models.yolo_extra} />
+            )}
             <ModelCard title="SAM · Segment Anything" subtitle="Phân đoạn từng vật thể từ box của YOLO" slot={status.models.sam} />
           </div>
 

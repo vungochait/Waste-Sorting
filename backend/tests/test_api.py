@@ -15,6 +15,7 @@ os.environ["DATABASE_URL"] = f"sqlite:///{(_tmp / 'test.db').as_posix()}"
 os.environ["UPLOAD_DIR"] = str(_tmp / "uploads")
 os.environ["YOLO_WEIGHTS"] = str(_tmp / "khong-ton-tai.pt")
 os.environ["SAM_WEIGHTS"] = str(_tmp / "khong-ton-tai-sam.pt")
+os.environ["YOLO_EXTRA_WEIGHTS"] = str(_tmp / "khong-ton-tai-extra.pt")
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from fastapi.testclient import TestClient  # noqa: E402
@@ -139,3 +140,35 @@ def test_port_from_env(monkeypatch):
     assert Settings(_env_file=None).port == 7860
     monkeypatch.setenv("PORT", "9123")
     assert Settings(_env_file=None).port == 9123
+
+
+def test_person_is_not_waste():
+    from app.services.categories import is_waste
+
+    class_map.reload()
+    g = class_map.classify("person")
+    assert g["category"] == "person" and g["name"] == "Con người"
+    assert not is_waste("person") and is_waste("ewaste")
+    assert class_map.classify("cell phone")["category"] == "ewaste"
+    assert class_map.classify("biodegradable")["category"] == "organic"
+
+
+def test_merge_detections_prefers_specialist():
+    from app.services.pipeline import dominant_category, merge_detections, summarize
+
+    def obj(label, cat, conf, bbox):
+        return {"label": label, "category": cat, "confidence": conf, "bbox": bbox}
+
+    waste = [obj("plastic", "recyclable", 0.8, [0, 0, 100, 100]),     # thực ra là điện thoại
+             obj("glass", "recyclable", 0.7, [200, 0, 300, 100])]
+    general = [obj("cell phone", "ewaste", 0.6, [2, 2, 98, 100]),      # trùng -> thay "plastic"
+               obj("bottle", "recyclable", 0.9, [200, 0, 300, 98]),    # trùng -> giữ "glass" của model rác
+               obj("person", "person", 0.95, [400, 0, 600, 400])]      # không trùng -> thêm
+    merged = merge_detections(waste, general)
+    assert [o["label"] for o in merged] == ["person", "glass", "cell phone"]
+    assert [o["id"] for o in merged] == [0, 1, 2]
+    assert {s["category"] for s in summarize(merged)} == {"recyclable", "ewaste"}
+    assert dominant_category([obj("person", "person", 0.9, [0, 0, 1, 1])]) is None
+    # model phụ thấy một chiếc xe buýt ở đúng chỗ model rác gọi là "paper" -> bỏ "paper"
+    assert merge_detections([obj("paper", "recyclable", 0.85, [30, 250, 800, 1000])], [],
+                            blockers=[[25, 240, 805, 1010]]) == []

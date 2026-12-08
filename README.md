@@ -150,14 +150,31 @@ Không có bộ weights “rác thải” chính thức để tải về. Có ba
    python ai/yolo/train.py --data D:/datasets/garbage-cls3/yolo/data.yaml --model yolov8n.pt --epochs 30 --imgsz 416 --batch 16 --device cpu --workers 6 --cache ram
    ```
    Chạy 30 epoch trên CPU Ryzen 7 8745H mất khoảng 6 giờ. Kết quả trên tập val (1256 ảnh): precision 0,74, recall 0,58, mAP50 **0,656**, mAP50-95 0,46. Tốt nhất là glass (mAP50 0,78), yếu nhất là biodegradable (0,56).
-   Model này chỉ biết 6 lớp trên, nên **không** phát hiện rác nguy hại hay rác điện tử. Muốn có các nhóm đó, cần huấn luyện thêm với dataset có những lớp này.
+   Model này chỉ biết 6 lớp trên. Con người, đồ điện tử và các vật dụng khác do **model phụ** đảm nhận (mục 5.3).
 3. **Chỉ để thử nhanh:** dùng model COCO. Model này nhận ra chai, cốc, chuối, điện thoại… nhưng **không** được huấn luyện cho rác thải.
    ```powershell
    python scripts/download_weights.py --yolo-coco yolov8s
    # .env: YOLO_WEIGHTS=ai/weights/yolo/yolov8s.pt
    ```
 
-### 5.3 Ánh xạ nhãn → nhóm rác
+### 5.3 Model YOLO phụ: con người, rác điện tử và vật dụng khác
+
+Model phụ `YOLO_EXTRA_WEIGHTS` (mặc định `ai/weights/yolo/yolov8s.pt`, model COCO 80 lớp) chạy song song với model rác, rồi hai kết quả được gộp lại:
+
+- **Con người** được khoanh và tô mask màu hồng với nhãn “Con người · Không phải rác”, và **không** tính vào thống kê hay lịch sử rác.
+- **Rác điện tử:** điện thoại, laptop, bàn phím, chuột, remote, TV, lò vi sóng, lò nướng, máy nướng bánh mì, tủ lạnh, máy sấy tóc.
+- **Vật dụng khác:** chai, ly, cốc, dao, nĩa, thìa, bát, sách, kéo, bàn chải, bình gốm, túi xách, ba lô, va li, ô, thú bông, trái cây, rau củ, đồ ăn.
+- **Gộp kết quả:** khi hai model khoanh cùng một vật (IoU ≥ 0,5), nhãn người, điện tử hoặc nguy hại của model phụ được ưu tiên, vì model rác chỉ đoán được vật liệu (ví dụ gọi điện thoại là “plastic”). Với các vật còn lại, nhãn vật liệu của model rác được giữ.
+- **Chống nhận diện nhầm:** nếu model phụ nhận ra một vật không phải rác (xe buýt, ô tô, ghế…) đúng chỗ model rác khoanh, kết quả của model rác bị bỏ. Model rác chỉ học ảnh rác chụp cận, nên trước đây hay gọi cả chiếc xe buýt là “paper”.
+
+Tùy chỉnh trong `.env`:
+- `YOLO_EXTRA_CLASSES` chọn các lớp COCO được giữ.
+- `YOLO_EXTRA_WEIGHTS=` (để trống) tắt model phụ.
+- Muốn chính xác hơn có thể dùng model lớn hơn, ví dụ `yolov8m.pt` (chậm hơn trên CPU).
+
+Pin, bóng đèn, dây điện và sạc **chưa** được nhận diện: COCO không có các lớp này. Muốn nhận diện chúng, cần huấn luyện thêm với dataset có các lớp đó.
+
+### 5.4 Ánh xạ nhãn → nhóm rác
 
 Mỗi tên lớp YOLO được xếp vào một trong 6 nhóm theo `backend/ai/yolo/class_map.yaml`. File đã có sẵn các tên lớp phổ biến của TACO, TrashNet và COCO. Lớp không có trong file sẽ thuộc **Rác khác**. Ví dụ:
 
@@ -166,7 +183,7 @@ plastic_bottle: plastic_bottle                         # dùng hướng dẫn c�
 my_custom_class: {category: recyclable, name: Hộp sữa} # tự định nghĩa
 ```
 
-### 5.4 Kiểm tra
+### 5.5 Kiểm tra
 
 ```powershell
 cd backend

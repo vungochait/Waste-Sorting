@@ -54,7 +54,8 @@ class YoloDetector:
             log.warning("YOLO warm-up lỗi (bỏ qua): %s", exc)
         log.info("YOLO đã nạp: %s (%d lớp) trên %s", self.weights.name, len(self.names), self.device)
 
-    def detect(self, image_bgr: np.ndarray, conf: float, iou: float, imgsz: int, max_det: int) -> list[Detection]:
+    def detect(self, image_bgr: np.ndarray, conf: float, iou: float, imgsz: int, max_det: int,
+               classes: Optional[list[int]] = None) -> list[Detection]:
         if self.model is None:
             raise RuntimeError("YOLO chưa được nạp")
         with self._lock:
@@ -66,6 +67,7 @@ class YoloDetector:
                 max_det=max_det,
                 device=self.device,
                 half=self.half,
+                classes=classes,
                 verbose=False,
             )
         if not results:
