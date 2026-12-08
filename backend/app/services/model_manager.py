@@ -71,6 +71,7 @@ class ModelManager:
         self._lock = threading.Lock()
         self.yolo = _Slot("yolo")
         self.yolo_extra = _Slot("yolo_extra")
+        self.yolo_openvocab = _Slot("yolo_openvocab")
         self.sam = _Slot("sam")
         self.device = "cpu"
 
@@ -83,7 +84,14 @@ class ModelManager:
             settings = get_settings()
             self.device = resolve_device(settings.device)
             self._load_yolo(settings)
-            self._load_yolo_extra(settings)
+            self._load_helper(self.yolo_extra, settings.yolo_extra_weights, settings, [
+                "Tải model COCO: cd backend && python scripts/download_weights.py --yolo-coco yolov8s",
+                "Hoặc đặt YOLO_EXTRA_WEIGHTS= (để trống) trong .env để tắt model phụ.",
+            ])
+            self._load_helper(self.yolo_openvocab, settings.yolo_openvocab_weights, settings, [
+                "Tạo model YOLOE nhận diện pin, bóng đèn, dây điện...: cd backend && python scripts/build_openvocab.py",
+                "Hoặc đặt YOLO_OPENVOCAB_WEIGHTS= (để trống) trong .env để tắt.",
+            ])
             self._load_sam(settings)
 
     def _load_yolo(self, settings) -> None:
@@ -117,28 +125,24 @@ class ModelManager:
             slot.error = ModelUnavailableError("yolo", "load_failed", f"Nạp YOLO thất bại: {exc}",
                                                path=_rel(path), guide=yolo_guide(path), detail=repr(exc))
 
-    def _load_yolo_extra(self, settings) -> None:
-        """Model phụ (COCO): không bắt buộc. Lỗi ở đây chỉ làm mất phần nhận diện bổ sung."""
-        slot = self.yolo_extra
+    def _load_helper(self, slot: _Slot, weights: str, settings, guide: list[str]) -> None:
+        """Model hỗ trợ (COCO, YOLOE): không bắt buộc. Lỗi ở đây chỉ làm mất phần nhận diện bổ sung."""
         slot.state, slot.error, slot.instance = "loading", None, None
-        if not settings.yolo_extra_weights.strip():
+        if not weights.strip():
             slot.state = "disabled"
             return
-        path = settings.resolve(settings.yolo_extra_weights)
+        path = settings.resolve(weights)
         if not torch_available():
             slot.state = "error"
-            slot.error = ModelUnavailableError("yolo_extra", "missing_dependency", "Chưa cài PyTorch.",
+            slot.error = ModelUnavailableError(slot.name, "missing_dependency", "Chưa cài PyTorch.",
                                                guide=DEPENDENCY_GUIDE)
             return
         if not path.is_file():
             slot.state = "error"
             slot.error = ModelUnavailableError(
-                "yolo_extra", "missing_weights",
-                f"Không tìm thấy model YOLO phụ: backend/{_rel(path)} – chỉ dùng model rác.",
-                path=_rel(path), guide=[
-                    "Tải model COCO: cd backend && python scripts/download_weights.py --yolo-coco yolov8s",
-                    "Hoặc đặt YOLO_EXTRA_WEIGHTS= (để trống) trong .env để tắt model phụ.",
-                ])
+                slot.name, "missing_weights",
+                f"Không tìm thấy model {slot.name}: backend/{_rel(path)} – bỏ qua model này.",
+                path=_rel(path), guide=guide)
             log.warning(slot.error.message)
             return
         try:
@@ -146,10 +150,10 @@ class ModelManager:
             det.load()
             slot.instance, slot.state = det, "ready"
         except Exception as exc:
-            log.exception("Nạp YOLO phụ lỗi")
+            log.exception("Nạp %s lỗi", slot.name)
             slot.state = "error"
-            slot.error = ModelUnavailableError("yolo_extra", "load_failed", f"Nạp YOLO phụ thất bại: {exc}",
-                                               path=_rel(path), detail=repr(exc))
+            slot.error = ModelUnavailableError(slot.name, "load_failed", f"Nạp {slot.name} thất bại: {exc}",
+                                               path=_rel(path), guide=guide, detail=repr(exc))
 
     def _load_sam(self, settings) -> None:
         from app.services.runtime_settings import get_runtime
@@ -208,6 +212,9 @@ class ModelManager:
         """Model phụ nếu đã sẵn sàng, ngược lại None (không ném lỗi)."""
         return self.yolo_extra.instance if self.yolo_extra.state == "ready" else None
 
+    def openvocab_yolo(self) -> Optional[YoloDetector]:
+        return self.yolo_openvocab.instance if self.yolo_openvocab.state == "ready" else None
+
     def require_sam(self) -> SamSegmenter:
         return self._require(self.sam)
 
@@ -230,6 +237,7 @@ class ModelManager:
         return {
             "yolo": Path(settings.yolo_weights).name,
             "yolo_extra": Path(settings.yolo_extra_weights).name if self.extra_yolo() else None,
+            "yolo_openvocab": Path(settings.yolo_openvocab_weights).name if self.openvocab_yolo() else None,
             "sam": Path(settings.sam_weights).name if self.sam_ready() else None,
             "sam_backend": settings.sam_backend,
             "device": self.device,
@@ -249,6 +257,9 @@ class ModelManager:
             "yolo_extra": self._slot_status(
                 self.yolo_extra, settings.resolve(settings.yolo_extra_weights or "-"),
                 {"classes": settings.yolo_extra_class_list or None}),
+            "yolo_openvocab": self._slot_status(
+                self.yolo_openvocab, settings.resolve(settings.yolo_openvocab_weights or "-"),
+                {"classes": self.yolo_openvocab.instance.names if self.openvocab_yolo() else None}),
             "sam": self._slot_status(self.sam, sam_path, {"backend": settings.sam_backend}),
         }
 

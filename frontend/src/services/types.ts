@@ -6,8 +6,8 @@ export type Polygon = [number, number][]
 
 export interface DetectedObject {
   id: number
-  /** waste = model rác, general = model phụ (COCO) */
-  source?: 'waste' | 'general'
+  /** waste = model rác, general = model phụ (COCO), openvocab = YOLOE */
+  source?: 'waste' | 'general' | 'openvocab'
   label: string
   name: string
   category: CategoryId
@@ -25,6 +25,7 @@ export interface DetectedObject {
 export interface ModelInfo {
   yolo: string
   yolo_extra?: string | null
+  yolo_openvocab?: string | null
   sam: string | null
   sam_backend: string
   device: string
@@ -175,6 +176,7 @@ export interface SystemStatus {
     }
     yolo: ModelSlotStatus
     yolo_extra?: ModelSlotStatus
+    yolo_openvocab?: ModelSlotStatus
     sam: ModelSlotStatus
   }
   runtime: RuntimeSettings

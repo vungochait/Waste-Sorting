@@ -56,6 +56,11 @@ class Settings(BaseSettings):
         "hot dog,donut,cake,book,scissors,toothbrush,vase,handbag,backpack,suitcase,umbrella,teddy bear"
     )
 
+    # Model YOLOE "từ vựng mở" (scripts/build_openvocab.py): pin, bóng đèn, dây điện, sạc... Để trống để tắt.
+    yolo_openvocab_weights: str = "ai/weights/yolo/yoloe-ecoai.pt"
+    # YOLOE thường cho độ tin cậy thấp hơn YOLO thường nên dùng ngưỡng riêng.
+    yolo_openvocab_conf: float = 0.25
+
     @property
     def yolo_extra_class_list(self) -> list[str]:
         return [c.strip() for c in self.yolo_extra_classes.split(",") if c.strip()]

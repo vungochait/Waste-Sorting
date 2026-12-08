@@ -45,13 +45,16 @@ def _iou(a: list[float], b: list[float]) -> float:
 
 
 def merge_detections(primary: list[dict[str, Any]], extra: list[dict[str, Any]],
-                     blockers: Optional[list[list[float]]] = None, iou_thr: float = 0.5) -> list[dict[str, Any]]:
+                     blockers: Optional[list[list[float]]] = None, iou_thr: float = 0.5,
+                     protect: frozenset[str] = frozenset()) -> list[dict[str, Any]]:
     """Gộp kết quả model rác (primary) và model phụ (extra).
 
     Khi hai box trùng nhau (IoU >= iou_thr): nếu model phụ nói đó là người / đồ điện tử / đồ nguy hại thì
     giữ model phụ (model rác không có các lớp này); ngược lại giữ model rác vì nó chuyên về vật liệu.
     blockers: box của vật model phụ nhận ra nhưng không phải rác (xe buýt, ô tô, ghế…). Model rác chỉ học
     ảnh rác chụp cận nên hay gọi nhầm cả chiếc xe là "paper"; box rác trùng blocker sẽ bị bỏ.
+    protect: nguồn (source) không bị thay thế. Dùng khi gộp YOLOE: nhãn COCO của người, điện thoại... chính
+    xác hơn nhãn đoán theo tên của YOLOE.
     """
     kept = [p for p in primary if not any(_iou(p["bbox"], b) >= iou_thr for b in blockers or [])]
     added: list[dict[str, Any]] = []
@@ -59,6 +62,12 @@ def merge_detections(primary: list[dict[str, Any]], extra: list[dict[str, Any]],
         overlap = [p for p in kept if _iou(p["bbox"], e["bbox"]) >= iou_thr]
         if not overlap:
             added.append(e)
+        elif any(p.get("source") in protect for p in overlap):
+            continue
+        elif e["category"] == "person" and any(p["confidence"] > e["confidence"] for p in overlap):
+            # COCO đôi khi gọi một vật lớn chiếm cả khung hình (lon bóp méo...) là "person":
+            # chỉ tin là người khi chắc chắn hơn model rác.
+            continue
         elif e["category"] in EXTRA_PRIORITY:
             drop = {id(p) for p in overlap}
             kept = [p for p in kept if id(p) not in drop]
@@ -105,6 +114,11 @@ def detect_objects(image: np.ndarray) -> tuple[list[dict[str, Any]], float]:
         keep = [d for d in found if not wanted or d.label.lower() in wanted]
         blockers = [d.bbox for d in found if wanted and d.label.lower() not in wanted]
         objects = merge_detections(objects, _to_objects(keep, "general"), blockers)
+    openvocab = manager.openvocab_yolo()
+    if openvocab is not None:
+        ov_kw = {**kw, "conf": get_settings().yolo_openvocab_conf}
+        found = _to_objects(openvocab.detect(image, **ov_kw), "openvocab")
+        objects = merge_detections(objects, found, protect=frozenset({"general"}))
     return objects, _ms(t0)
 
 

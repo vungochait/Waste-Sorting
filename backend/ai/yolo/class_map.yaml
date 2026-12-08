@@ -70,6 +70,11 @@ ceramic: ceramic
 broken_ceramic: ceramic
 pottery: ceramic
 trash: trash
+textile: {category: recyclable, name: Vải / quần áo cũ}
+wood: {category: nonrecyclable, name: Đồ gỗ}
+wooden: {category: nonrecyclable, name: Đồ gỗ}
+leather: {category: nonrecyclable, name: Đồ da}
+not_recyclable: trash
 mixed_waste: trash
 shoe: {category: nonrecyclable, name: Giày dép cũ}
 rope_strings: {category: nonrecyclable, name: Dây thừng}
@@ -115,6 +120,12 @@ aerosol: {category: hazardous, name: Bình xịt}
 paint_can: {category: hazardous, name: Thùng sơn}
 medicine: {category: hazardous, name: Thuốc hết hạn}
 syringe: {category: hazardous, name: Kim tiêm}
+fluorescent_tube: light_bulb
+power_bank: {category: hazardous, name: Pin dự phòng}
+medicine_blister_pack: {category: hazardous, name: Vỉ thuốc}
+spray_can: {category: hazardous, name: Bình xịt}
+lighter: {category: hazardous, name: Bật lửa}
+thermometer: {category: hazardous, name: Nhiệt kế (có thể chứa thủy ngân)}
 
 # --- Rác điện tử ---
 phone: phone
@@ -135,7 +146,10 @@ electronic_component: electronic_component
 cable: cable
 wire: cable
 electric_wire: cable
+electric_cable: cable
 charger: {category: ewaste, name: Sạc điện thoại}
+phone_charger: {category: ewaste, name: Sạc điện thoại}
+headphones: {category: ewaste, name: Tai nghe}
 microwave: {category: ewaste, name: Lò vi sóng}
 oven: {category: ewaste, name: Lò nướng}
 toaster: {category: ewaste, name: Máy nướng bánh mì}

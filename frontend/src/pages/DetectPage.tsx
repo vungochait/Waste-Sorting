@@ -290,7 +290,7 @@ export default function DetectPage() {
                 <>
                   <span className="font-mono text-xs">YOLO {fmtMs(result.timings.detect_ms)}</span>
                   {result.segmented && <span className="font-mono text-xs">SAM {fmtMs(result.timings.segment_ms)}</span>}
-                  <span className="font-mono text-xs">{result.model.yolo}{result.model.yolo_extra ? ` + ${result.model.yolo_extra}` : ''}{result.model.sam ? ` + ${result.model.sam}` : ''} · {result.model.device}</span>
+                  <span className="font-mono text-xs">{result.model.yolo}{result.model.yolo_extra ? ` + ${result.model.yolo_extra}` : ''}{result.model.yolo_openvocab ? ` + ${result.model.yolo_openvocab}` : ''}{result.model.sam ? ` + ${result.model.sam}` : ''} · {result.model.device}</span>
                 </>
               )}
             </div>

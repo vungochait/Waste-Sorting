@@ -30,6 +30,10 @@ class YoloDetector:
         self.task: Optional[str] = None
         self._lock = threading.Lock()
 
+    def _half_kw(self) -> dict[str, Any]:
+        # Chỉ truyền half khi dùng GPU: bản Ultralytics mới cảnh báo "half is deprecated" ở mỗi lần gọi.
+        return {"half": True} if self.half else {}
+
     @property
     def loaded(self) -> bool:
         return self.model is not None
@@ -49,7 +53,7 @@ class YoloDetector:
         # Warm-up để lần gọi đầu tiên không bị chậm.
         try:
             dummy = np.zeros((320, 320, 3), dtype=np.uint8)
-            model.predict(dummy, device=self.device, half=self.half, imgsz=320, verbose=False)
+            model.predict(dummy, device=self.device, imgsz=320, verbose=False, **self._half_kw())
         except Exception as exc:  # pragma: no cover
             log.warning("YOLO warm-up lỗi (bỏ qua): %s", exc)
         log.info("YOLO đã nạp: %s (%d lớp) trên %s", self.weights.name, len(self.names), self.device)
@@ -66,9 +70,9 @@ class YoloDetector:
                 imgsz=imgsz,
                 max_det=max_det,
                 device=self.device,
-                half=self.half,
                 classes=classes,
                 verbose=False,
+                **self._half_kw(),
             )
         if not results:
             return []

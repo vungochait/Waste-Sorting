@@ -23,3 +23,5 @@ backend/ai/weights/**/*.pt
 backend/ai/weights/**/*.pth
 backend/ai/weights/**/*.onnx
 *.pt
+# Bộ mã hóa văn bản của YOLOE (Ultralytics tải về thư mục đang chạy)
+mobileclip*.ts

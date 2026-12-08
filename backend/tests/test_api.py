@@ -16,6 +16,7 @@ os.environ["UPLOAD_DIR"] = str(_tmp / "uploads")
 os.environ["YOLO_WEIGHTS"] = str(_tmp / "khong-ton-tai.pt")
 os.environ["SAM_WEIGHTS"] = str(_tmp / "khong-ton-tai-sam.pt")
 os.environ["YOLO_EXTRA_WEIGHTS"] = str(_tmp / "khong-ton-tai-extra.pt")
+os.environ["YOLO_OPENVOCAB_WEIGHTS"] = str(_tmp / "khong-ton-tai-yoloe.pt")
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from fastapi.testclient import TestClient  # noqa: E402
@@ -151,6 +152,9 @@ def test_person_is_not_waste():
     assert not is_waste("person") and is_waste("ewaste")
     assert class_map.classify("cell phone")["category"] == "ewaste"
     assert class_map.classify("biodegradable")["category"] == "organic"
+    from scripts.build_openvocab import DEFAULT_NAMES
+    for n in DEFAULT_NAMES:  # mọi tên YOLOE đều phải được xếp nhóm, không rơi vào "other"
+        assert class_map.classify(n)["category"] in ("hazardous", "ewaste"), n
 
 
 def test_merge_detections_prefers_specialist():
@@ -172,3 +176,12 @@ def test_merge_detections_prefers_specialist():
     # model phụ thấy một chiếc xe buýt ở đúng chỗ model rác gọi là "paper" -> bỏ "paper"
     assert merge_detections([obj("paper", "recyclable", 0.85, [30, 250, 800, 1000])], [],
                             blockers=[[25, 240, 805, 1010]]) == []
+    # YOLOE: "battery" thay nhãn vật liệu "metal" của model rác, nhưng không thay "cell phone" của COCO
+    metal = {**obj("metal", "recyclable", 0.7, [0, 0, 50, 50]), "source": "waste"}
+    phone = {**obj("cell phone", "ewaste", 0.8, [100, 0, 150, 90]), "source": "general"}
+    found = [obj("battery", "hazardous", 0.4, [1, 1, 50, 50]), obj("power bank", "hazardous", 0.5, [100, 0, 150, 88])]
+    merged = merge_detections([metal, phone], found, protect=frozenset({"general"}))
+    assert sorted(o["label"] for o in merged) == ["battery", "cell phone"]
+    # lon bị COCO gọi nhầm là người với độ tin cậy thấp hơn -> giữ "metal"
+    can = obj("metal", "recyclable", 0.78, [65, 0, 337, 284])
+    assert [o["label"] for o in merge_detections([can], [obj("person", "person", 0.77, [17, 2, 333, 381])])] == ["metal"]

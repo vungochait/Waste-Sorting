@@ -9,7 +9,7 @@ Polygon = list[list[float]]
 
 class DetectedObject(BaseModel):
     id: int
-    source: Optional[str] = Field(None, description="waste = model rác, general = model phụ (COCO)")
+    source: Optional[str] = Field(None, description="waste = model rác, general = model phụ (COCO), openvocab = YOLOE")
     label: str = Field(description="Tên lớp gốc do YOLO trả về")
     name: str = Field(description="Tên hiển thị tiếng Việt")
     category: str

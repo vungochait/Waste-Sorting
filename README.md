@@ -172,7 +172,24 @@ Tùy chỉnh trong `.env`:
 - `YOLO_EXTRA_WEIGHTS=` (để trống) tắt model phụ.
 - Muốn chính xác hơn có thể dùng model lớn hơn, ví dụ `yolov8m.pt` (chậm hơn trên CPU).
 
-Pin, bóng đèn, dây điện và sạc **chưa** được nhận diện: COCO không có các lớp này. Muốn nhận diện chúng, cần huấn luyện thêm với dataset có các lớp đó.
+**Pin, bóng đèn, dây điện, sạc… (YOLOE).** COCO không có các lớp này, và cũng chưa có dataset miễn phí nào có nhãn cho chúng. Vì vậy EcoAI dùng thêm model **YOLOE**, loại model nhận diện vật thể theo tên mà không cần huấn luyện:
+```powershell
+cd backend
+python scripts/build_openvocab.py   # tải yoloe-11s-seg.pt (28 MB) và mobileclip_blt.ts (600 MB, chỉ cần lúc tạo)
+```
+Script tạo file `ai/weights/yolo/yoloe-ecoai.pt` với 15 tên: battery, car battery, light bulb, fluorescent tube, power bank, syringe, medicine blister pack, spray can, paint can, lighter, thermometer, electric cable, phone charger, circuit board, headphones.
+
+Muốn đổi danh sách, chạy lại với `--names "a,b,c"` và thêm các tên mới vào `class_map.yaml`.
+
+Khi gộp kết quả:
+- Nhãn YOLOE thay cho nhãn vật liệu của model rác (ví dụ “metal” thành “Pin”).
+- Nhãn YOLOE không bao giờ thay nhãn COCO (người, điện thoại…), vì COCO chính xác hơn với các vật này.
+
+Cấu hình trong `.env`:
+- `YOLO_OPENVOCAB_CONF` (mặc định 0,25) là ngưỡng tin cậy riêng cho YOLOE.
+- `YOLO_OPENVOCAB_WEIGHTS=` (để trống) tắt YOLOE.
+
+Độ chính xác của YOLOE ở mức trung bình, vì nó chỉ đoán theo tên.
 
 ### 5.4 Ánh xạ nhãn → nhóm rác
 

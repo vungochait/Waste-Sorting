@@ -68,7 +68,7 @@ function Detail({ item, onClose, onDelete }: { item: HistoryItem; onClose: () =>
             <p className="text-sm text-slate-600">Không còn ảnh gốc.</p>
           )}
           <p className="font-mono text-xs text-slate-500">
-            {item.model_info.yolo}{item.model_info.yolo_extra ? ` + ${item.model_info.yolo_extra}` : ''}{item.model_info.sam ? ` + ${item.model_info.sam}` : ''} · {item.model_info.device} · YOLO {fmtMs(item.timings.detect_ms)}
+            {item.model_info.yolo}{item.model_info.yolo_extra ? ` + ${item.model_info.yolo_extra}` : ''}{item.model_info.yolo_openvocab ? ` + ${item.model_info.yolo_openvocab}` : ''}{item.model_info.sam ? ` + ${item.model_info.sam}` : ''} · {item.model_info.device} · YOLO {fmtMs(item.timings.detect_ms)}
             {item.timings.segment_ms != null ? ` · SAM ${fmtMs(item.timings.segment_ms)}` : ' · không phân đoạn'}
           </p>
           {selected ? (

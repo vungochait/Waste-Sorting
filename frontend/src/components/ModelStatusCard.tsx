@@ -30,6 +30,9 @@ export function ModelStatusCard() {
         ...(status.models.yolo_extra && status.models.yolo_extra.state !== 'disabled'
           ? [{ name: 'YOLO phụ', file: status.models.yolo_extra.weights.split('/').pop(), state: status.models.yolo_extra.state }]
           : []),
+        ...(status.models.yolo_openvocab && status.models.yolo_openvocab.state !== 'disabled'
+          ? [{ name: 'YOLOE', file: status.models.yolo_openvocab.weights.split('/').pop(), state: status.models.yolo_openvocab.state }]
+          : []),
         { name: 'SAM', file: status.models.sam.weights.split('/').pop(), state: status.models.sam.state },
       ]
     : []

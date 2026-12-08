@@ -154,6 +154,9 @@ export default function SettingsPage() {
             {status.models.yolo_extra && status.models.yolo_extra.state !== 'disabled' && (
               <ModelCard title="YOLO phụ · COCO" subtitle="Con người, đồ điện tử và vật dụng phổ biến; loại bỏ nhận diện nhầm" slot={status.models.yolo_extra} />
             )}
+            {status.models.yolo_openvocab && status.models.yolo_openvocab.state !== 'disabled' && (
+              <ModelCard title="YOLOE · từ vựng mở" subtitle="Pin, bóng đèn, dây điện, sạc, kim tiêm, bình xịt… nhận diện theo tên, không cần huấn luyện" slot={status.models.yolo_openvocab} />
+            )}
             <ModelCard title="SAM · Segment Anything" subtitle="Phân đoạn từng vật thể từ box của YOLO" slot={status.models.sam} />
           </div>
 
