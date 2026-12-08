@@ -40,6 +40,7 @@ function ModelCard({ title, subtitle, slot, extra }: { title: string; subtitle: 
         <Row label="File tồn tại">{slot.weights_exists ? 'có' : 'không'}</Row>
         {slot.backend && <Row label="Backend">{slot.backend}</Row>}
         {slot.task && <Row label="Task">{slot.task}</Row>}
+        {slot.imgsz && <Row label="Cỡ ảnh huấn luyện">{slot.imgsz} px</Row>}
         {classes.length > 0 && <Row label="Số lớp">{classes.length}</Row>}
       </dl>
       {classes.length > 0 && (
@@ -182,6 +183,7 @@ export default function SettingsPage() {
                   <select className="input" value={form.yolo_imgsz} onChange={(e) => setForm({ ...form, yolo_imgsz: Number(e.target.value) })}>
                     {[320, 480, 640, 800, 960, 1280].map((v) => <option key={v} value={v}>{v} px{v === 640 ? ' (mặc định)' : ''}</option>)}
                   </select>
+                  <span className="text-xs text-slate-600">Áp dụng cho model phụ. Model rác luôn chạy ở cỡ ảnh lúc huấn luyện để giữ độ chính xác.</span>
                 </label>
                 <label className="flex flex-col gap-2">
                   <span className="label">Số vật thể tối đa / ảnh</span>

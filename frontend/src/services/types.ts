@@ -151,6 +151,7 @@ export interface ModelSlotStatus {
   error: ApiErrorBody | null
   classes?: Record<string, string> | null
   task?: string | null
+  imgsz?: number | null
   backend?: string
 }
 

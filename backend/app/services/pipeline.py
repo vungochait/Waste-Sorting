@@ -106,7 +106,9 @@ def detect_objects(image: np.ndarray) -> tuple[list[dict[str, Any]], float]:
     rt = get_runtime()
     kw = dict(conf=rt.yolo_conf, iou=rt.yolo_iou, imgsz=rt.yolo_imgsz, max_det=rt.yolo_max_det)
     t0 = time.perf_counter()
-    objects = _to_objects(yolo.detect(image, **kw), "waste")
+    # Model rác chạy ở đúng cỡ ảnh lúc huấn luyện: ecoai-waste.pt train ở 416, chạy ở 640 thì độ tin cậy
+    # giảm mạnh (vải 0.87 -> 0.41) và bị nhãn của model phụ lấn át. imgsz trong cài đặt dùng cho model phụ.
+    objects = _to_objects(yolo.detect(image, **{**kw, "imgsz": yolo.train_imgsz or rt.yolo_imgsz}), "waste")
     extra = manager.extra_yolo()
     if extra is not None:
         wanted = {n.lower() for n in get_settings().yolo_extra_class_list}

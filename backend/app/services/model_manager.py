@@ -253,6 +253,7 @@ class ModelManager:
             "yolo": self._slot_status(self.yolo, yolo_path, {
                 "classes": det.names if det else None,
                 "task": det.task if det else None,
+                "imgsz": det.train_imgsz if det else None,
             }),
             "yolo_extra": self._slot_status(
                 self.yolo_extra, settings.resolve(settings.yolo_extra_weights or "-"),

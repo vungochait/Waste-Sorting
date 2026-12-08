@@ -20,6 +20,17 @@ class Detection:
     bbox: list[float]  # x1, y1, x2, y2 (pixel)
 
 
+def _train_imgsz(model: Any) -> Optional[int]:
+    """Cỡ ảnh lúc huấn luyện, lưu trong checkpoint (train_args.imgsz). None nếu không đọc được."""
+    try:
+        size = (getattr(model, "ckpt", None) or {}).get("train_args", {}).get("imgsz")
+        if isinstance(size, (list, tuple)):
+            size = max(size)
+        return int(size) if size else None
+    except (AttributeError, TypeError, ValueError):
+        return None
+
+
 class YoloDetector:
     def __init__(self, weights: Path, device: str = "cpu", half: bool = False) -> None:
         self.weights = Path(weights)
@@ -28,6 +39,7 @@ class YoloDetector:
         self.model: Any = None
         self.names: dict[int, str] = {}
         self.task: Optional[str] = None
+        self.train_imgsz: Optional[int] = None
         self._lock = threading.Lock()
 
     def _half_kw(self) -> dict[str, Any]:
@@ -49,6 +61,7 @@ class YoloDetector:
         if self.task not in (None, "detect", "segment", "obb"):
             raise ValueError(f"Weights YOLO có task='{self.task}', cần model detect.")
         self.names = {int(k): str(v) for k, v in dict(model.names).items()}
+        self.train_imgsz = _train_imgsz(model)
         self.model = model
         # Warm-up để lần gọi đầu tiên không bị chậm.
         try:

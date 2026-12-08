@@ -143,14 +143,35 @@ Không có bộ weights “rác thải” chính thức để tải về. Có ba
    Khi xong, script chép `best.pt` vào `ai/weights/yolo/ecoai-waste.pt`.
    Tuỳ chọn thêm: `--workers`, `--patience` (dừng sớm, mặc định 15), `--cache ram|disk|none`.
 
-   **Công thức đã dùng cho model hiện tại** (dataset [Garbage Classification 3](https://universe.roboflow.com/material-identification/garbage-classification-3) của Roboflow, CC BY 4.0, bản trên Hugging Face `keremberke/garbage-object-detection`; 6 lớp biodegradable, cardboard, glass, metal, paper, plastic):
-   ```powershell
-   # train.zip, valid.zip, test.zip (định dạng COCO) đặt trong D:/datasets/garbage-cls3/raw
-   python ai/yolo/prepare_garbage_dataset.py --raw D:/datasets/garbage-cls3/raw --out D:/datasets/garbage-cls3/yolo --val-fraction 0.12
-   python ai/yolo/train.py --data D:/datasets/garbage-cls3/yolo/data.yaml --model yolov8n.pt --epochs 30 --imgsz 416 --batch 16 --device cpu --workers 6 --cache ram
-   ```
-   Chạy 30 epoch trên CPU Ryzen 7 8745H mất khoảng 6 giờ. Kết quả trên tập val (1256 ảnh): precision 0,74, recall 0,58, mAP50 **0,656**, mAP50-95 0,46. Tốt nhất là glass (mAP50 0,78), yếu nhất là biodegradable (0,56).
-   Model này chỉ biết 6 lớp trên. Con người, đồ điện tử và các vật dụng khác do **model phụ** đảm nhận (mục 5.3).
+   **Công thức đã dùng cho model hiện tại (v2, 11 lớp).** Huấn luyện hai bước:
+
+   - **Bước 1 (v1, 6 lớp):** dataset [Garbage Classification 3](https://universe.roboflow.com/material-identification/garbage-classification-3) của Roboflow (CC BY 4.0, bản trên Hugging Face `keremberke/garbage-object-detection`), gồm biodegradable, cardboard, glass, metal, paper, plastic.
+     ```powershell
+     # train.zip, valid.zip, test.zip (định dạng COCO) đặt trong D:/datasets/garbage-cls3/raw
+     python ai/yolo/prepare_garbage_dataset.py --raw D:/datasets/garbage-cls3/raw --out D:/datasets/garbage-cls3/yolo_split --val-fraction 0.12
+     python ai/yolo/train.py --data D:/datasets/garbage-cls3/yolo_split/data.yaml --model yolov8n.pt --epochs 30 --imgsz 416 --batch 16 --device cpu --workers 6 --cache ram
+     ```
+   - **Bước 2 (v2, 11 lớp):** gộp thêm dataset [MRS Trash Detection](https://www.modelscope.cn/datasets/YizheDev/trash_detection) (Apache-2.0, 9.285 ảnh). Bước này thêm 5 lớp textile, wood, leather, ceramic, trash, rồi train tiếp từ v1 trong 20 epoch.
+     ```powershell
+     # images1..8.zip + label.zip của MRS đặt trong D:/datasets/mrs-trash/zips
+     python ai/yolo/prepare_combined_dataset.py --garbage D:/datasets/garbage-cls3/yolo_split --mrs D:/datasets/mrs-trash/zips --out D:/datasets/ecoai-combined
+     copy ai\weights\yolo\ecoai-waste.pt ai\weights\yolo\ecoai-waste-v1.pt
+     python ai/yolo/train.py --data D:/datasets/ecoai-combined/data.yaml --model ai/weights/yolo/ecoai-waste-v1.pt --epochs 20 --imgsz 416 --batch 16 --device cpu --workers 6 --cache ram --name ecoai-waste-v2
+     ```
+
+   Thời gian trên CPU Ryzen 7 8745H: bước 1 khoảng 6 giờ, bước 2 khoảng 7,8 giờ (17.100 ảnh train). Kết quả:
+
+   | Tập kiểm tra | Model | Precision | Recall | mAP50 | mAP50-95 |
+   |---|---|---|---|---|---|
+   | Garbage val, 6 lớp (1.256 ảnh) | v1 | 0,74 | 0,58 | 0,656 | 0,460 |
+   | Garbage val, 6 lớp (1.256 ảnh) | v2 | 0,73 | 0,58 | 0,655 | 0,464 |
+   | Gộp, 11 lớp (2.649 ảnh) | v2 | 0,73 | 0,60 | **0,672** | 0,527 |
+
+   - **v2 không kém v1 ở 6 lớp cũ** và nhận thêm 5 lớp mới.
+   - **mAP50 theo lớp (v2):** textile 0,81, leather 0,78, glass 0,77, trash 0,75, wood 0,67, plastic 0,64, ceramic 0,63, cardboard 0,63, paper 0,61, metal 0,56, biodegradable 0,56.
+   - **Model tự chạy ở cỡ ảnh lúc huấn luyện** (416 px, đọc từ checkpoint), không theo `YOLO_IMGSZ`. Chạy ở 640 px thì mAP50 giảm từ 0,672 xuống 0,52.
+
+   Con người, đồ điện tử và các vật dụng khác do **model phụ** đảm nhận (mục 5.3).
 3. **Chỉ để thử nhanh:** dùng model COCO. Model này nhận ra chai, cốc, chuối, điện thoại… nhưng **không** được huấn luyện cho rác thải.
    ```powershell
    python scripts/download_weights.py --yolo-coco yolov8s
