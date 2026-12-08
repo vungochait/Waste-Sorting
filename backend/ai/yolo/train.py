@@ -18,6 +18,9 @@ DEFAULT_OUT = BACKEND_DIR / "ai" / "weights" / "yolo" / "ecoai-waste.pt"
 
 
 def main() -> int:
+    for stream in (sys.stdout, sys.stderr):  # console Windows (cp1252) không in được tiếng Việt
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description="Huấn luyện YOLO phát hiện rác thải")
     parser.add_argument("--data", required=True, help="Đường dẫn data.yaml của dataset YOLO")
     parser.add_argument("--model", default="yolov8s.pt", help="Model khởi tạo (yolov8n/s/m.pt, yolo11s.pt...)")
@@ -25,6 +28,10 @@ def main() -> int:
     parser.add_argument("--imgsz", type=int, default=640)
     parser.add_argument("--batch", type=int, default=16)
     parser.add_argument("--device", default=None, help="0 (GPU đầu tiên) hoặc cpu; mặc định tự chọn")
+    parser.add_argument("--workers", type=int, default=8, help="Số tiến trình nạp dữ liệu")
+    parser.add_argument("--patience", type=int, default=15, help="Dừng sớm nếu mAP không tăng sau N epoch")
+    parser.add_argument("--cache", choices=["ram", "disk", "none"], default="ram",
+                        help="Cache ảnh để nạp nhanh hơn (ram cần vài GB RAM)")
     parser.add_argument("--name", default="ecoai-waste")
     parser.add_argument("--out", default=str(DEFAULT_OUT), help="Nơi chép best.pt sau khi huấn luyện")
     args = parser.parse_args()
@@ -38,6 +45,8 @@ def main() -> int:
 
     model = YOLO(args.model)
     train_kwargs = dict(data=str(data), epochs=args.epochs, imgsz=args.imgsz, batch=args.batch,
+                        workers=args.workers, patience=args.patience,
+                        cache=False if args.cache == "none" else args.cache,
                         project=str(BACKEND_DIR / "runs"), name=args.name, exist_ok=True)
     if args.device is not None:
         train_kwargs["device"] = args.device

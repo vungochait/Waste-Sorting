@@ -78,6 +78,7 @@ tissues: {category: nonrecyclable, name: Khăn giấy đã dùng}
 # --- Rác hữu cơ ---
 organic: {category: organic, name: Rác hữu cơ}
 biological: {category: organic, name: Rác hữu cơ}
+biodegradable: {category: organic, name: Rác hữu cơ}
 food: food_waste
 food_waste: food_waste
 leftover: food_waste

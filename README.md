@@ -141,6 +141,16 @@ Không có bộ weights “rác thải” chính thức để tải về. Có ba
    python ai/yolo/train.py --data D:/datasets/my-waste/data.yaml --model yolov8s.pt --epochs 100
    ```
    Khi xong, script chép `best.pt` vào `ai/weights/yolo/ecoai-waste.pt`.
+   Tuỳ chọn thêm: `--workers`, `--patience` (dừng sớm, mặc định 15), `--cache ram|disk|none`.
+
+   **Công thức đã dùng cho model hiện tại** (dataset [Garbage Classification 3](https://universe.roboflow.com/material-identification/garbage-classification-3) của Roboflow, CC BY 4.0, bản trên Hugging Face `keremberke/garbage-object-detection`; 6 lớp biodegradable, cardboard, glass, metal, paper, plastic):
+   ```powershell
+   # train.zip, valid.zip, test.zip (định dạng COCO) đặt trong D:/datasets/garbage-cls3/raw
+   python ai/yolo/prepare_garbage_dataset.py --raw D:/datasets/garbage-cls3/raw --out D:/datasets/garbage-cls3/yolo --val-fraction 0.12
+   python ai/yolo/train.py --data D:/datasets/garbage-cls3/yolo/data.yaml --model yolov8n.pt --epochs 30 --imgsz 416 --batch 16 --device cpu --workers 6 --cache ram
+   ```
+   Chạy 30 epoch trên CPU Ryzen 7 8745H mất khoảng 6 giờ. Kết quả trên tập val (1256 ảnh): precision 0,74, recall 0,58, mAP50 **0,656**, mAP50-95 0,46. Tốt nhất là glass (mAP50 0,78), yếu nhất là biodegradable (0,56).
+   Model này chỉ biết 6 lớp trên, nên **không** phát hiện rác nguy hại hay rác điện tử. Muốn có các nhóm đó, cần huấn luyện thêm với dataset có những lớp này.
 3. **Chỉ để thử nhanh:** dùng model COCO. Model này nhận ra chai, cốc, chuối, điện thoại… nhưng **không** được huấn luyện cho rác thải.
    ```powershell
    python scripts/download_weights.py --yolo-coco yolov8s
