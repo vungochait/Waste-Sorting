@@ -1,3 +1,5 @@
+import { ApiError } from './errors'
+import { localApi } from './local/localApi'
 import type {
   AnalyzeEvent,
   AnalyzeResult,
@@ -12,30 +14,31 @@ import type {
   SystemStatus,
 } from './types'
 
+export { ApiError } from './errors'
+
 /** Backend lấy từ VITE_API_URL lúc build. Để trống: dùng cùng origin (proxy của Vite khi dev). */
 const BASE = (import.meta.env.VITE_API_URL ?? '').trim().replace(/\/$/, '')
 
+/**
+ * Chế độ chạy AI:
+ *  - "browser": nhận diện ngay trong trình duyệt (onnxruntime-web), lịch sử lưu trong IndexedDB. Không cần
+ *    backend nên host tĩnh (Netlify) chạy 24/7 miễn phí.
+ *  - "server": gọi backend FastAPI (YOLO + SAM).
+ * Đặt bằng VITE_AI_MODE. Mặc định: "server" khi chạy dev hoặc có VITE_API_URL, ngược lại "browser".
+ */
+const ENV_MODE = (import.meta.env.VITE_AI_MODE ?? '').trim().toLowerCase()
+export const AI_MODE: 'browser' | 'server' =
+  ENV_MODE === 'browser' || ENV_MODE === 'server' ? ENV_MODE : BASE || import.meta.env.DEV ? 'server' : 'browser'
+
 /** Mô tả backend đang dùng, để hiển thị trong thông báo lỗi. */
-export const API_TARGET = BASE || (import.meta.env.DEV ? 'proxy của Vite (/api)' : 'chưa đặt VITE_API_URL')
+export const API_TARGET = AI_MODE === 'browser'
+  ? 'AI chạy trong trình duyệt'
+  : BASE || (import.meta.env.DEV ? 'proxy của Vite (/api)' : 'chưa đặt VITE_API_URL')
 
 export const apiUrl = (path: string) => `${BASE}${path}`
-export const assetUrl = (path: string | null | undefined) => (path ? `${BASE}${path}` : '')
-
-export class ApiError extends Error {
-  status: number
-  body: ApiErrorBody
-  constructor(status: number, body: ApiErrorBody) {
-    super(body.message)
-    this.status = status
-    this.body = body
-  }
-  get code() {
-    return this.body.code
-  }
-  get isModelError() {
-    return this.body.code?.startsWith('MODEL_')
-  }
-}
+/** URL ảnh: đường dẫn của backend thì thêm BASE; blob:/data: (bản web) giữ nguyên. */
+export const assetUrl = (path: string | null | undefined) =>
+  !path ? '' : /^(blob:|data:|https?:)/.test(path) ? path : `${BASE}${path}`
 
 async function parseError(res: Response): Promise<ApiError> {
   let body: ApiErrorBody = { code: `HTTP_${res.status}`, message: `Lỗi máy chủ (${res.status})` }
@@ -76,7 +79,7 @@ function ensureBackendResponse(res: Response) {
       code: 'BACKEND_UNREACHABLE',
       message: BASE
         ? `Địa chỉ ${BASE} không phải backend EcoAI (nhận được trang HTML). Kiểm tra lại VITE_API_URL.`
-        : 'Chưa cấu hình backend: đặt biến môi trường VITE_API_URL (URL FastAPI, vd: https://<user>-<space>.hf.space) rồi build lại frontend.',
+        : 'Chưa cấu hình backend: đặt biến môi trường VITE_API_URL (URL FastAPI) rồi build lại frontend, hoặc đặt VITE_AI_MODE=browser để chạy AI trong trình duyệt.',
     })
   }
 }
@@ -88,7 +91,11 @@ const fileForm = (file: Blob, name = 'image.jpg', extra: Record<string, string> 
   return form
 }
 
-export const api = {
+const serverApi = {
+  mode: 'server' as const,
+  warmup: (): void => undefined,
+  subscribe: (_fn: () => void): (() => void) => () => undefined,
+
   health: () => request<{ status: string; yolo_ready: boolean; sam_ready: boolean; device: string }>('/api/health'),
 
   detect: (image: Blob, signal?: AbortSignal) =>
@@ -167,7 +174,7 @@ export const api = {
   deleteHistory: (id: number) => request<{ deleted: number }>(`/api/history/${id}`, { method: 'DELETE' }),
   clearHistory: () => request<{ deleted: number }>('/api/history?confirm=true', { method: 'DELETE' }),
 
-  systemStatus: () => request<SystemStatus>('/api/system/status'),
+  systemStatus: (): Promise<SystemStatus> => request<SystemStatus>('/api/system/status').then((s) => ({ ...s, mode: 'server' })),
   updateSettings: (patch: Partial<RuntimeSettings>) =>
     request<RuntimeSettings>('/api/system/settings', {
       method: 'PUT',
@@ -177,3 +184,7 @@ export const api = {
   resetSettings: () => request<RuntimeSettings>('/api/system/settings', { method: 'DELETE' }),
   reloadModels: () => request<{ status: string }>('/api/system/reload', { method: 'POST' }),
 }
+
+type Api = Omit<typeof serverApi, 'mode'> & { mode: 'browser' | 'server' }
+
+export const api: Api = AI_MODE === 'browser' ? localApi : serverApi

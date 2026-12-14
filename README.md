@@ -8,6 +8,9 @@ EcoAI là ứng dụng web nhận diện và phân loại rác từ ảnh hoặc
 - **SAM / SAM 2** (Segment Anything) nhận bounding box của YOLO làm prompt và tạo segmentation mask cho từng vật thể.
 - Mỗi nhãn được ánh xạ vào **6 nhóm rác**: hữu cơ, tái chế, vô cơ, nguy hại, điện tử, khác. Mỗi nhóm có hướng dẫn xử lý và khuyến nghị tái chế riêng.
 - Kết quả được lưu vào lịch sử (SQLite/PostgreSQL) và tổng hợp thành dashboard thống kê.
+- Có hai chế độ chạy AI:
+  - **Backend** (FastAPI): đủ YOLO và SAM.
+  - **Trong trình duyệt** (onnxruntime-web): ba model YOLO chạy ngay trên máy người dùng, lịch sử lưu trong IndexedDB, không có SAM. Chế độ này không cần máy chủ, nên site Netlify **https://waste-sorting-hgcl.netlify.app** chạy 24/7 miễn phí (mục 6).
 
 > **Không có kết quả giả.** Khi thiếu model weights, API trả về lỗi `MODEL_WEIGHTS_MISSING` (HTTP 503) kèm hướng dẫn. Giao diện hiển thị thông báo này thay vì kết quả.
 
@@ -281,9 +284,31 @@ npm run build
 
 Vercel, Cloudflare Pages, GitHub Pages cũng làm tương tự: build trong `frontend/`, xuất bản `dist/`, khai báo `VITE_API_URL` và rewrite mọi đường dẫn về `index.html`.
 
-### Cách đang dùng: backend chạy trên laptop, công khai qua Cloudflare Tunnel (miễn phí)
+### Cách đang dùng: AI chạy trong trình duyệt, 24/7 miễn phí
 
-Hugging Face hiện yêu cầu gói PRO cho Docker Space, nên site Netlify **https://waste-sorting-hgcl.netlify.app** dùng backend chạy ngay trên laptop:
+Hugging Face hiện yêu cầu gói PRO cho Docker Space, nên site Netlify **https://waste-sorting-hgcl.netlify.app** không dùng backend. `netlify.toml` đặt `VITE_AI_MODE=browser`, nên mọi việc diễn ra ngay trong trình duyệt của người dùng:
+
+- **Nhận diện:** chạy ba model ONNX trong `frontend/public/models/` bằng onnxruntime-web (WebAssembly, đa luồng nhờ header COOP/COEP), dùng cùng logic gộp kết quả với backend (`frontend/src/services/local/engine.ts`).
+- **Lưu trữ:** lịch sử, thống kê và cài đặt nằm trong IndexedDB / localStorage của từng trình duyệt.
+- **Không có SAM:** ảnh chỉ có khung, nhãn và nhóm rác, không có mask.
+- **Tải lần đầu:** khoảng 49 MB model (fp16) và 15 MB WebAssembly, trình duyệt lưu lại cho lần sau.
+- **Tốc độ:** khoảng 1,1 giây mỗi ảnh cho cả ba model (Ryzen 7 8745H, 4 luồng). Điện thoại chậm hơn.
+
+Sau khi train lại hoặc đổi model, tạo lại file cho web rồi commit thư mục `frontend/public/models/`:
+
+```powershell
+cd backend
+.venv\Scripts\python.exe scripts/export_web.py   # xuất waste/general/openvocab.onnx + meta.json
+```
+
+`meta.json` chứa tên lớp, cùng nhóm rác và hướng dẫn xử lý của từng lớp, lấy theo `class_map.yaml`. Vì vậy sửa `class_map.yaml` cũng phải chạy lại script. Chế độ được chọn bằng `VITE_AI_MODE`:
+- `browser`: AI chạy trong trình duyệt.
+- `server`: gọi backend qua `VITE_API_URL`.
+- Mặc định là `server` khi chạy `npm run dev` hoặc khi có `VITE_API_URL`, ngược lại là `browser`.
+
+### Tùy chọn: backend chạy trên laptop, công khai qua Cloudflare Tunnel (miễn phí)
+
+Muốn có SAM và lịch sử dùng chung, chạy backend trên laptop và đặt `VITE_AI_MODE = "server"` trong `netlify.toml`:
 
 ```powershell
 cd U:\water\ecoai; .\start-public.cmd

@@ -1,0 +1,1534 @@
+{
+ "categories": [
+  {
+   "id": "organic",
+   "name": "Rác hữu cơ",
+   "name_en": "Organic Waste",
+   "color": "#22C55E",
+   "ink": "#15803D",
+   "icon": "leaf",
+   "bin": "Thùng rác hữu cơ (xanh lá)",
+   "examples": [
+    "Thức ăn thừa",
+    "Rau củ quả",
+    "Lá cây",
+    "Vỏ trái cây"
+   ],
+   "instructions": [
+    "Tách khỏi túi nilon, hộp và giấy gói.",
+    "Để ráo nước trước khi bỏ.",
+    "Bỏ vào thùng rác hữu cơ.",
+    "Có thể ủ phân compost tại nhà."
+   ],
+   "recommendation": "Rác hữu cơ có thể ủ thành phân bón hoặc khí sinh học thay vì đem chôn lấp."
+  },
+  {
+   "id": "recyclable",
+   "name": "Rác tái chế",
+   "name_en": "Recyclable Waste",
+   "color": "#0EA5E9",
+   "ink": "#0369A1",
+   "icon": "recycle",
+   "bin": "Thùng rác tái chế (xanh dương)",
+   "examples": [
+    "Chai nhựa",
+    "Giấy",
+    "Bìa carton",
+    "Lon nhôm",
+    "Chai thủy tinh"
+   ],
+   "instructions": [
+    "Làm sạch và để khô.",
+    "Tháo nắp, bóc nhãn nếu được.",
+    "Ép hoặc gấp gọn để tiết kiệm chỗ.",
+    "Bỏ vào thùng rác tái chế hoặc bán phế liệu."
+   ],
+   "recommendation": "Vật liệu sạch, khô và không lẫn tạp chất thì dễ tái chế hơn nhiều."
+  },
+  {
+   "id": "nonrecyclable",
+   "name": "Rác vô cơ",
+   "name_en": "Non-recyclable Waste",
+   "color": "#64748B",
+   "ink": "#475569",
+   "icon": "trash",
+   "bin": "Thùng rác vô cơ / rác còn lại (xám)",
+   "examples": [
+    "Túi nilon bẩn",
+    "Gốm sứ vỡ",
+    "Rác hỗn hợp khó tái chế"
+   ],
+   "instructions": [
+    "Gói kín mảnh vỡ sắc nhọn trước khi bỏ.",
+    "Không trộn lẫn với rác tái chế hoặc rác hữu cơ.",
+    "Bỏ vào thùng rác vô cơ."
+   ],
+   "recommendation": "Hạn chế túi nilon và đồ dùng một lần để giảm loại rác này."
+  },
+  {
+   "id": "hazardous",
+   "name": "Rác nguy hại",
+   "name_en": "Hazardous Waste",
+   "color": "#EF4444",
+   "ink": "#B91C1C",
+   "icon": "alert",
+   "bin": "Điểm thu gom rác nguy hại (đỏ)",
+   "examples": [
+    "Pin",
+    "Ắc quy",
+    "Bóng đèn huỳnh quang",
+    "Hóa chất gia dụng"
+   ],
+   "instructions": [
+    "Không bỏ chung với rác sinh hoạt.",
+    "Giữ nguyên bao bì, không đổ hóa chất xuống cống.",
+    "Bọc kín, để nơi khô ráo, xa tầm tay trẻ em.",
+    "Mang đến điểm thu gom rác nguy hại."
+   ],
+   "recommendation": "Rác nguy hại chứa chất độc hoặc kim loại nặng. Xử lý sai có thể gây cháy nổ và ô nhiễm đất, nước."
+  },
+  {
+   "id": "ewaste",
+   "name": "Rác điện tử",
+   "name_en": "E-waste",
+   "color": "#A855F7",
+   "ink": "#7E22CE",
+   "icon": "cpu",
+   "bin": "Điểm thu hồi rác điện tử (tím)",
+   "examples": [
+    "Điện thoại cũ",
+    "Linh kiện điện tử",
+    "Dây điện",
+    "Thiết bị điện tử hỏng"
+   ],
+   "instructions": [
+    "Sao lưu và xóa dữ liệu cá nhân.",
+    "Tháo pin nếu được và thu gom riêng.",
+    "Không tự tháo dỡ hay đập phá.",
+    "Mang đến điểm thu hồi hoặc chương trình thu cũ đổi mới."
+   ],
+   "recommendation": "Thiết bị điện tử chứa kim loại quý, có thể thu hồi qua đơn vị tái chế chuyên dụng."
+  },
+  {
+   "id": "other",
+   "name": "Rác khác",
+   "name_en": "Other",
+   "color": "#F59E0B",
+   "ink": "#B45309",
+   "icon": "help",
+   "bin": "Cần kiểm tra thủ công",
+   "examples": [
+    "Vật thể chưa xác định được nhóm"
+   ],
+   "instructions": [
+    "Kiểm tra lại vật thể bằng mắt.",
+    "Đối chiếu hướng dẫn trong mục Kiến thức môi trường.",
+    "Nếu không chắc chắn, bỏ vào thùng rác vô cơ."
+   ],
+   "recommendation": "Thêm lớp này vào ai/yolo/class_map.yaml hoặc vào dữ liệu huấn luyện để AI xếp nhóm chính xác hơn."
+  },
+  {
+   "id": "person",
+   "name": "Con người",
+   "name_en": "Person",
+   "color": "#EC4899",
+   "ink": "#BE185D",
+   "icon": "user",
+   "bin": "Không phải rác",
+   "examples": [
+    "Người trong khung hình"
+   ],
+   "instructions": [
+    "Đây là con người, không phải rác – không tính vào thống kê.",
+    "Hãy để vật cần phân loại nằm riêng, rõ ràng trong khung hình."
+   ],
+   "recommendation": "Khi chụp rác, tránh để người che khuất vật thể để AI nhận diện chính xác hơn."
+  }
+ ],
+ "models": {
+  "waste": {
+   "file": "waste.onnx",
+   "weights": "ecoai-waste.pt",
+   "imgsz": 416,
+   "hash": "65a3592db90f",
+   "size": 6404605,
+   "names": [
+    "biodegradable",
+    "cardboard",
+    "glass",
+    "metal",
+    "paper",
+    "plastic",
+    "textile",
+    "wood",
+    "leather",
+    "ceramic",
+    "trash"
+   ],
+   "guides": [
+    {
+     "name": "Rác hữu cơ",
+     "category": "organic",
+     "instructions": [
+      "Tách khỏi túi nilon, hộp và giấy gói.",
+      "Để ráo nước trước khi bỏ.",
+      "Bỏ vào thùng rác hữu cơ.",
+      "Có thể ủ phân compost tại nhà."
+     ],
+     "recommendation": "Rác hữu cơ có thể ủ thành phân bón hoặc khí sinh học thay vì đem chôn lấp.",
+     "bin": "Thùng rác hữu cơ (xanh lá)"
+    },
+    {
+     "name": "Bìa carton",
+     "category": "recyclable",
+     "instructions": [
+      "Gỡ băng keo và xốp chèn.",
+      "Gấp phẳng thùng.",
+      "Giữ khô ráo.",
+      "Bỏ vào thùng tái chế hoặc bán phế liệu."
+     ],
+     "recommendation": "Carton ướt hoặc dính dầu mỡ giảm giá trị tái chế.",
+     "bin": "Thùng rác tái chế (xanh dương)"
+    },
+    {
+     "name": "Thủy tinh",
+     "category": "recyclable",
+     "instructions": [
+      "Làm sạch và để khô.",
+      "Tháo nắp, bóc nhãn nếu được.",
+      "Ép hoặc gấp gọn để tiết kiệm chỗ.",
+      "Bỏ vào thùng rác tái chế hoặc bán phế liệu."
+     ],
+     "recommendation": "Vật liệu sạch, khô và không lẫn tạp chất thì dễ tái chế hơn nhiều.",
+     "bin": "Thùng rác tái chế (xanh dương)"
+    },
+    {
+     "name": "Kim loại",
+     "category": "recyclable",
+     "instructions": [
+      "Làm sạch và để khô.",
+      "Tháo nắp, bóc nhãn nếu được.",
+      "Ép hoặc gấp gọn để tiết kiệm chỗ.",
+      "Bỏ vào thùng rác tái chế hoặc bán phế liệu."
+     ],
+     "recommendation": "Vật liệu sạch, khô và không lẫn tạp chất thì dễ tái chế hơn nhiều.",
+     "bin": "Thùng rác tái chế (xanh dương)"
+    },
+    {
+     "name": "Giấy",
+     "category": "recyclable",
+     "instructions": [
+      "Giữ giấy khô, không dính dầu mỡ.",
+      "Gỡ ghim kẹp, băng keo.",
+      "Xếp phẳng hoặc buộc gọn.",
+      "Bỏ vào thùng tái chế."
+     ],
+     "recommendation": "Giấy dính thức ăn hoặc dầu mỡ không tái chế được – bỏ vào rác hữu cơ hoặc vô cơ.",
+     "bin": "Thùng rác tái chế (xanh dương)"
+    },
+    {
+     "name": "Đồ nhựa",
+     "category": "recyclable",
+     "instructions": [
+      "Làm sạch và để khô.",
+      "Tháo nắp, bóc nhãn nếu được.",
+      "Ép hoặc gấp gọn để tiết kiệm chỗ.",
+      "Bỏ vào thùng rác tái chế hoặc bán phế liệu."
+     ],
+     "recommendation": "Vật liệu sạch, khô và không lẫn tạp chất thì dễ tái chế hơn nhiều.",
+     "bin": "Thùng rác tái chế (xanh dương)"
+    },
+    {
+     "name": "Vải / quần áo cũ",
+     "category": "recyclable",
+     "instructions": [
+      "Làm sạch và để khô.",
+      "Tháo nắp, bóc nhãn nếu được.",
+      "Ép hoặc gấp gọn để tiết kiệm chỗ.",
+      "Bỏ vào thùng rác tái chế hoặc bán phế liệu."
+     ],
+     "recommendation": "Vật liệu sạch, khô và không lẫn tạp chất thì dễ tái chế hơn nhiều.",
+     "bin": "Thùng rác tái chế (xanh dương)"
+    },
+    {
+     "name": "Đồ gỗ",
+     "category": "nonrecyclable",
+     "instructions": [
+      "Gói kín mảnh vỡ sắc nhọn trước khi bỏ.",
+      "Không trộn lẫn với rác tái chế hoặc rác hữu cơ.",
+      "Bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Hạn chế túi nilon và đồ dùng một lần để giảm loại rác này.",
+     "bin": "Thùng rác vô cơ / rác còn lại (xám)"
+    },
+    {
+     "name": "Đồ da",
+     "category": "nonrecyclable",
+     "instructions": [
+      "Gói kín mảnh vỡ sắc nhọn trước khi bỏ.",
+      "Không trộn lẫn với rác tái chế hoặc rác hữu cơ.",
+      "Bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Hạn chế túi nilon và đồ dùng một lần để giảm loại rác này.",
+     "bin": "Thùng rác vô cơ / rác còn lại (xám)"
+    },
+    {
+     "name": "Gốm sứ vỡ",
+     "category": "nonrecyclable",
+     "instructions": [
+      "Gói kín mảnh vỡ bằng giấy báo hoặc hộp.",
+      "Ghi chú “vật sắc nhọn” bên ngoài.",
+      "Bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Gốm sứ không tái chế cùng thủy tinh; đồ còn dùng được nên cho tặng.",
+     "bin": "Thùng rác vô cơ / rác còn lại (xám)"
+    },
+    {
+     "name": "Rác hỗn hợp",
+     "category": "nonrecyclable",
+     "instructions": [
+      "Gói kín mảnh vỡ sắc nhọn trước khi bỏ.",
+      "Không trộn lẫn với rác tái chế hoặc rác hữu cơ.",
+      "Bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Hạn chế túi nilon và đồ dùng một lần để giảm loại rác này.",
+     "bin": "Thùng rác vô cơ / rác còn lại (xám)"
+    }
+   ]
+  },
+  "general": {
+   "file": "general.onnx",
+   "weights": "yolov8s.pt",
+   "imgsz": 640,
+   "hash": "76f9dbdc317e",
+   "size": 22502986,
+   "names": [
+    "person",
+    "bicycle",
+    "car",
+    "motorcycle",
+    "airplane",
+    "bus",
+    "train",
+    "truck",
+    "boat",
+    "traffic light",
+    "fire hydrant",
+    "stop sign",
+    "parking meter",
+    "bench",
+    "bird",
+    "cat",
+    "dog",
+    "horse",
+    "sheep",
+    "cow",
+    "elephant",
+    "bear",
+    "zebra",
+    "giraffe",
+    "backpack",
+    "umbrella",
+    "handbag",
+    "tie",
+    "suitcase",
+    "frisbee",
+    "skis",
+    "snowboard",
+    "sports ball",
+    "kite",
+    "baseball bat",
+    "baseball glove",
+    "skateboard",
+    "surfboard",
+    "tennis racket",
+    "bottle",
+    "wine glass",
+    "cup",
+    "fork",
+    "knife",
+    "spoon",
+    "bowl",
+    "banana",
+    "apple",
+    "sandwich",
+    "orange",
+    "broccoli",
+    "carrot",
+    "hot dog",
+    "pizza",
+    "donut",
+    "cake",
+    "chair",
+    "couch",
+    "potted plant",
+    "bed",
+    "dining table",
+    "toilet",
+    "tv",
+    "laptop",
+    "mouse",
+    "remote",
+    "keyboard",
+    "cell phone",
+    "microwave",
+    "oven",
+    "toaster",
+    "sink",
+    "refrigerator",
+    "book",
+    "clock",
+    "vase",
+    "scissors",
+    "teddy bear",
+    "hair drier",
+    "toothbrush"
+   ],
+   "guides": [
+    {
+     "name": "Con người",
+     "category": "person",
+     "instructions": [
+      "Đây là con người, không phải rác – không tính vào thống kê.",
+      "Hãy để vật cần phân loại nằm riêng, rõ ràng trong khung hình."
+     ],
+     "recommendation": "Khi chụp rác, tránh để người che khuất vật thể để AI nhận diện chính xác hơn.",
+     "bin": "Không phải rác"
+    },
+    {
+     "name": "Bicycle",
+     "category": "other",
+     "instructions": [
+      "Kiểm tra lại vật thể bằng mắt.",
+      "Đối chiếu hướng dẫn trong mục Kiến thức môi trường.",
+      "Nếu không chắc chắn, bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Thêm lớp này vào ai/yolo/class_map.yaml hoặc vào dữ liệu huấn luyện để AI xếp nhóm chính xác hơn.",
+     "bin": "Cần kiểm tra thủ công"
+    },
+    {
+     "name": "Car",
+     "category": "other",
+     "instructions": [
+      "Kiểm tra lại vật thể bằng mắt.",
+      "Đối chiếu hướng dẫn trong mục Kiến thức môi trường.",
+      "Nếu không chắc chắn, bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Thêm lớp này vào ai/yolo/class_map.yaml hoặc vào dữ liệu huấn luyện để AI xếp nhóm chính xác hơn.",
+     "bin": "Cần kiểm tra thủ công"
+    },
+    {
+     "name": "Motorcycle",
+     "category": "other",
+     "instructions": [
+      "Kiểm tra lại vật thể bằng mắt.",
+      "Đối chiếu hướng dẫn trong mục Kiến thức môi trường.",
+      "Nếu không chắc chắn, bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Thêm lớp này vào ai/yolo/class_map.yaml hoặc vào dữ liệu huấn luyện để AI xếp nhóm chính xác hơn.",
+     "bin": "Cần kiểm tra thủ công"
+    },
+    {
+     "name": "Airplane",
+     "category": "other",
+     "instructions": [
+      "Kiểm tra lại vật thể bằng mắt.",
+      "Đối chiếu hướng dẫn trong mục Kiến thức môi trường.",
+      "Nếu không chắc chắn, bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Thêm lớp này vào ai/yolo/class_map.yaml hoặc vào dữ liệu huấn luyện để AI xếp nhóm chính xác hơn.",
+     "bin": "Cần kiểm tra thủ công"
+    },
+    {
+     "name": "Bus",
+     "category": "other",
+     "instructions": [
+      "Kiểm tra lại vật thể bằng mắt.",
+      "Đối chiếu hướng dẫn trong mục Kiến thức môi trường.",
+      "Nếu không chắc chắn, bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Thêm lớp này vào ai/yolo/class_map.yaml hoặc vào dữ liệu huấn luyện để AI xếp nhóm chính xác hơn.",
+     "bin": "Cần kiểm tra thủ công"
+    },
+    {
+     "name": "Train",
+     "category": "other",
+     "instructions": [
+      "Kiểm tra lại vật thể bằng mắt.",
+      "Đối chiếu hướng dẫn trong mục Kiến thức môi trường.",
+      "Nếu không chắc chắn, bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Thêm lớp này vào ai/yolo/class_map.yaml hoặc vào dữ liệu huấn luyện để AI xếp nhóm chính xác hơn.",
+     "bin": "Cần kiểm tra thủ công"
+    },
+    {
+     "name": "Truck",
+     "category": "other",
+     "instructions": [
+      "Kiểm tra lại vật thể bằng mắt.",
+      "Đối chiếu hướng dẫn trong mục Kiến thức môi trường.",
+      "Nếu không chắc chắn, bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Thêm lớp này vào ai/yolo/class_map.yaml hoặc vào dữ liệu huấn luyện để AI xếp nhóm chính xác hơn.",
+     "bin": "Cần kiểm tra thủ công"
+    },
+    {
+     "name": "Boat",
+     "category": "other",
+     "instructions": [
+      "Kiểm tra lại vật thể bằng mắt.",
+      "Đối chiếu hướng dẫn trong mục Kiến thức môi trường.",
+      "Nếu không chắc chắn, bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Thêm lớp này vào ai/yolo/class_map.yaml hoặc vào dữ liệu huấn luyện để AI xếp nhóm chính xác hơn.",
+     "bin": "Cần kiểm tra thủ công"
+    },
+    {
+     "name": "Traffic light",
+     "category": "other",
+     "instructions": [
+      "Kiểm tra lại vật thể bằng mắt.",
+      "Đối chiếu hướng dẫn trong mục Kiến thức môi trường.",
+      "Nếu không chắc chắn, bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Thêm lớp này vào ai/yolo/class_map.yaml hoặc vào dữ liệu huấn luyện để AI xếp nhóm chính xác hơn.",
+     "bin": "Cần kiểm tra thủ công"
+    },
+    {
+     "name": "Fire hydrant",
+     "category": "other",
+     "instructions": [
+      "Kiểm tra lại vật thể bằng mắt.",
+      "Đối chiếu hướng dẫn trong mục Kiến thức môi trường.",
+      "Nếu không chắc chắn, bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Thêm lớp này vào ai/yolo/class_map.yaml hoặc vào dữ liệu huấn luyện để AI xếp nhóm chính xác hơn.",
+     "bin": "Cần kiểm tra thủ công"
+    },
+    {
+     "name": "Stop sign",
+     "category": "other",
+     "instructions": [
+      "Kiểm tra lại vật thể bằng mắt.",
+      "Đối chiếu hướng dẫn trong mục Kiến thức môi trường.",
+      "Nếu không chắc chắn, bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Thêm lớp này vào ai/yolo/class_map.yaml hoặc vào dữ liệu huấn luyện để AI xếp nhóm chính xác hơn.",
+     "bin": "Cần kiểm tra thủ công"
+    },
+    {
+     "name": "Parking meter",
+     "category": "other",
+     "instructions": [
+      "Kiểm tra lại vật thể bằng mắt.",
+      "Đối chiếu hướng dẫn trong mục Kiến thức môi trường.",
+      "Nếu không chắc chắn, bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Thêm lớp này vào ai/yolo/class_map.yaml hoặc vào dữ liệu huấn luyện để AI xếp nhóm chính xác hơn.",
+     "bin": "Cần kiểm tra thủ công"
+    },
+    {
+     "name": "Bench",
+     "category": "other",
+     "instructions": [
+      "Kiểm tra lại vật thể bằng mắt.",
+      "Đối chiếu hướng dẫn trong mục Kiến thức môi trường.",
+      "Nếu không chắc chắn, bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Thêm lớp này vào ai/yolo/class_map.yaml hoặc vào dữ liệu huấn luyện để AI xếp nhóm chính xác hơn.",
+     "bin": "Cần kiểm tra thủ công"
+    },
+    {
+     "name": "Bird",
+     "category": "other",
+     "instructions": [
+      "Kiểm tra lại vật thể bằng mắt.",
+      "Đối chiếu hướng dẫn trong mục Kiến thức môi trường.",
+      "Nếu không chắc chắn, bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Thêm lớp này vào ai/yolo/class_map.yaml hoặc vào dữ liệu huấn luyện để AI xếp nhóm chính xác hơn.",
+     "bin": "Cần kiểm tra thủ công"
+    },
+    {
+     "name": "Cat",
+     "category": "other",
+     "instructions": [
+      "Kiểm tra lại vật thể bằng mắt.",
+      "Đối chiếu hướng dẫn trong mục Kiến thức môi trường.",
+      "Nếu không chắc chắn, bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Thêm lớp này vào ai/yolo/class_map.yaml hoặc vào dữ liệu huấn luyện để AI xếp nhóm chính xác hơn.",
+     "bin": "Cần kiểm tra thủ công"
+    },
+    {
+     "name": "Dog",
+     "category": "other",
+     "instructions": [
+      "Kiểm tra lại vật thể bằng mắt.",
+      "Đối chiếu hướng dẫn trong mục Kiến thức môi trường.",
+      "Nếu không chắc chắn, bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Thêm lớp này vào ai/yolo/class_map.yaml hoặc vào dữ liệu huấn luyện để AI xếp nhóm chính xác hơn.",
+     "bin": "Cần kiểm tra thủ công"
+    },
+    {
+     "name": "Horse",
+     "category": "other",
+     "instructions": [
+      "Kiểm tra lại vật thể bằng mắt.",
+      "Đối chiếu hướng dẫn trong mục Kiến thức môi trường.",
+      "Nếu không chắc chắn, bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Thêm lớp này vào ai/yolo/class_map.yaml hoặc vào dữ liệu huấn luyện để AI xếp nhóm chính xác hơn.",
+     "bin": "Cần kiểm tra thủ công"
+    },
+    {
+     "name": "Sheep",
+     "category": "other",
+     "instructions": [
+      "Kiểm tra lại vật thể bằng mắt.",
+      "Đối chiếu hướng dẫn trong mục Kiến thức môi trường.",
+      "Nếu không chắc chắn, bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Thêm lớp này vào ai/yolo/class_map.yaml hoặc vào dữ liệu huấn luyện để AI xếp nhóm chính xác hơn.",
+     "bin": "Cần kiểm tra thủ công"
+    },
+    {
+     "name": "Cow",
+     "category": "other",
+     "instructions": [
+      "Kiểm tra lại vật thể bằng mắt.",
+      "Đối chiếu hướng dẫn trong mục Kiến thức môi trường.",
+      "Nếu không chắc chắn, bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Thêm lớp này vào ai/yolo/class_map.yaml hoặc vào dữ liệu huấn luyện để AI xếp nhóm chính xác hơn.",
+     "bin": "Cần kiểm tra thủ công"
+    },
+    {
+     "name": "Elephant",
+     "category": "other",
+     "instructions": [
+      "Kiểm tra lại vật thể bằng mắt.",
+      "Đối chiếu hướng dẫn trong mục Kiến thức môi trường.",
+      "Nếu không chắc chắn, bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Thêm lớp này vào ai/yolo/class_map.yaml hoặc vào dữ liệu huấn luyện để AI xếp nhóm chính xác hơn.",
+     "bin": "Cần kiểm tra thủ công"
+    },
+    {
+     "name": "Bear",
+     "category": "other",
+     "instructions": [
+      "Kiểm tra lại vật thể bằng mắt.",
+      "Đối chiếu hướng dẫn trong mục Kiến thức môi trường.",
+      "Nếu không chắc chắn, bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Thêm lớp này vào ai/yolo/class_map.yaml hoặc vào dữ liệu huấn luyện để AI xếp nhóm chính xác hơn.",
+     "bin": "Cần kiểm tra thủ công"
+    },
+    {
+     "name": "Zebra",
+     "category": "other",
+     "instructions": [
+      "Kiểm tra lại vật thể bằng mắt.",
+      "Đối chiếu hướng dẫn trong mục Kiến thức môi trường.",
+      "Nếu không chắc chắn, bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Thêm lớp này vào ai/yolo/class_map.yaml hoặc vào dữ liệu huấn luyện để AI xếp nhóm chính xác hơn.",
+     "bin": "Cần kiểm tra thủ công"
+    },
+    {
+     "name": "Giraffe",
+     "category": "other",
+     "instructions": [
+      "Kiểm tra lại vật thể bằng mắt.",
+      "Đối chiếu hướng dẫn trong mục Kiến thức môi trường.",
+      "Nếu không chắc chắn, bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Thêm lớp này vào ai/yolo/class_map.yaml hoặc vào dữ liệu huấn luyện để AI xếp nhóm chính xác hơn.",
+     "bin": "Cần kiểm tra thủ công"
+    },
+    {
+     "name": "Ba lô cũ",
+     "category": "nonrecyclable",
+     "instructions": [
+      "Gói kín mảnh vỡ sắc nhọn trước khi bỏ.",
+      "Không trộn lẫn với rác tái chế hoặc rác hữu cơ.",
+      "Bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Hạn chế túi nilon và đồ dùng một lần để giảm loại rác này.",
+     "bin": "Thùng rác vô cơ / rác còn lại (xám)"
+    },
+    {
+     "name": "Ô / dù hỏng",
+     "category": "nonrecyclable",
+     "instructions": [
+      "Gói kín mảnh vỡ sắc nhọn trước khi bỏ.",
+      "Không trộn lẫn với rác tái chế hoặc rác hữu cơ.",
+      "Bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Hạn chế túi nilon và đồ dùng một lần để giảm loại rác này.",
+     "bin": "Thùng rác vô cơ / rác còn lại (xám)"
+    },
+    {
+     "name": "Túi xách cũ",
+     "category": "nonrecyclable",
+     "instructions": [
+      "Gói kín mảnh vỡ sắc nhọn trước khi bỏ.",
+      "Không trộn lẫn với rác tái chế hoặc rác hữu cơ.",
+      "Bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Hạn chế túi nilon và đồ dùng một lần để giảm loại rác này.",
+     "bin": "Thùng rác vô cơ / rác còn lại (xám)"
+    },
+    {
+     "name": "Tie",
+     "category": "other",
+     "instructions": [
+      "Kiểm tra lại vật thể bằng mắt.",
+      "Đối chiếu hướng dẫn trong mục Kiến thức môi trường.",
+      "Nếu không chắc chắn, bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Thêm lớp này vào ai/yolo/class_map.yaml hoặc vào dữ liệu huấn luyện để AI xếp nhóm chính xác hơn.",
+     "bin": "Cần kiểm tra thủ công"
+    },
+    {
+     "name": "Va li cũ",
+     "category": "nonrecyclable",
+     "instructions": [
+      "Gói kín mảnh vỡ sắc nhọn trước khi bỏ.",
+      "Không trộn lẫn với rác tái chế hoặc rác hữu cơ.",
+      "Bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Hạn chế túi nilon và đồ dùng một lần để giảm loại rác này.",
+     "bin": "Thùng rác vô cơ / rác còn lại (xám)"
+    },
+    {
+     "name": "Frisbee",
+     "category": "other",
+     "instructions": [
+      "Kiểm tra lại vật thể bằng mắt.",
+      "Đối chiếu hướng dẫn trong mục Kiến thức môi trường.",
+      "Nếu không chắc chắn, bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Thêm lớp này vào ai/yolo/class_map.yaml hoặc vào dữ liệu huấn luyện để AI xếp nhóm chính xác hơn.",
+     "bin": "Cần kiểm tra thủ công"
+    },
+    {
+     "name": "Skis",
+     "category": "other",
+     "instructions": [
+      "Kiểm tra lại vật thể bằng mắt.",
+      "Đối chiếu hướng dẫn trong mục Kiến thức môi trường.",
+      "Nếu không chắc chắn, bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Thêm lớp này vào ai/yolo/class_map.yaml hoặc vào dữ liệu huấn luyện để AI xếp nhóm chính xác hơn.",
+     "bin": "Cần kiểm tra thủ công"
+    },
+    {
+     "name": "Snowboard",
+     "category": "other",
+     "instructions": [
+      "Kiểm tra lại vật thể bằng mắt.",
+      "Đối chiếu hướng dẫn trong mục Kiến thức môi trường.",
+      "Nếu không chắc chắn, bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Thêm lớp này vào ai/yolo/class_map.yaml hoặc vào dữ liệu huấn luyện để AI xếp nhóm chính xác hơn.",
+     "bin": "Cần kiểm tra thủ công"
+    },
+    {
+     "name": "Sports ball",
+     "category": "other",
+     "instructions": [
+      "Kiểm tra lại vật thể bằng mắt.",
+      "Đối chiếu hướng dẫn trong mục Kiến thức môi trường.",
+      "Nếu không chắc chắn, bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Thêm lớp này vào ai/yolo/class_map.yaml hoặc vào dữ liệu huấn luyện để AI xếp nhóm chính xác hơn.",
+     "bin": "Cần kiểm tra thủ công"
+    },
+    {
+     "name": "Kite",
+     "category": "other",
+     "instructions": [
+      "Kiểm tra lại vật thể bằng mắt.",
+      "Đối chiếu hướng dẫn trong mục Kiến thức môi trường.",
+      "Nếu không chắc chắn, bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Thêm lớp này vào ai/yolo/class_map.yaml hoặc vào dữ liệu huấn luyện để AI xếp nhóm chính xác hơn.",
+     "bin": "Cần kiểm tra thủ công"
+    },
+    {
+     "name": "Baseball bat",
+     "category": "other",
+     "instructions": [
+      "Kiểm tra lại vật thể bằng mắt.",
+      "Đối chiếu hướng dẫn trong mục Kiến thức môi trường.",
+      "Nếu không chắc chắn, bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Thêm lớp này vào ai/yolo/class_map.yaml hoặc vào dữ liệu huấn luyện để AI xếp nhóm chính xác hơn.",
+     "bin": "Cần kiểm tra thủ công"
+    },
+    {
+     "name": "Baseball glove",
+     "category": "other",
+     "instructions": [
+      "Kiểm tra lại vật thể bằng mắt.",
+      "Đối chiếu hướng dẫn trong mục Kiến thức môi trường.",
+      "Nếu không chắc chắn, bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Thêm lớp này vào ai/yolo/class_map.yaml hoặc vào dữ liệu huấn luyện để AI xếp nhóm chính xác hơn.",
+     "bin": "Cần kiểm tra thủ công"
+    },
+    {
+     "name": "Skateboard",
+     "category": "other",
+     "instructions": [
+      "Kiểm tra lại vật thể bằng mắt.",
+      "Đối chiếu hướng dẫn trong mục Kiến thức môi trường.",
+      "Nếu không chắc chắn, bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Thêm lớp này vào ai/yolo/class_map.yaml hoặc vào dữ liệu huấn luyện để AI xếp nhóm chính xác hơn.",
+     "bin": "Cần kiểm tra thủ công"
+    },
+    {
+     "name": "Surfboard",
+     "category": "other",
+     "instructions": [
+      "Kiểm tra lại vật thể bằng mắt.",
+      "Đối chiếu hướng dẫn trong mục Kiến thức môi trường.",
+      "Nếu không chắc chắn, bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Thêm lớp này vào ai/yolo/class_map.yaml hoặc vào dữ liệu huấn luyện để AI xếp nhóm chính xác hơn.",
+     "bin": "Cần kiểm tra thủ công"
+    },
+    {
+     "name": "Tennis racket",
+     "category": "other",
+     "instructions": [
+      "Kiểm tra lại vật thể bằng mắt.",
+      "Đối chiếu hướng dẫn trong mục Kiến thức môi trường.",
+      "Nếu không chắc chắn, bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Thêm lớp này vào ai/yolo/class_map.yaml hoặc vào dữ liệu huấn luyện để AI xếp nhóm chính xác hơn.",
+     "bin": "Cần kiểm tra thủ công"
+    },
+    {
+     "name": "Chai nhựa",
+     "category": "recyclable",
+     "instructions": [
+      "Đổ hết chất lỏng bên trong.",
+      "Làm sạch chai.",
+      "Ép gọn chai nếu phù hợp.",
+      "Bỏ vào thùng rác tái chế."
+     ],
+     "recommendation": "Tháo nắp và gom riêng nếu điểm thu gom yêu cầu. Chai PET tái chế được thành sợi và bao bì mới.",
+     "bin": "Thùng rác tái chế (xanh dương)"
+    },
+    {
+     "name": "Ly thủy tinh",
+     "category": "recyclable",
+     "instructions": [
+      "Làm sạch và để khô.",
+      "Tháo nắp, bóc nhãn nếu được.",
+      "Ép hoặc gấp gọn để tiết kiệm chỗ.",
+      "Bỏ vào thùng rác tái chế hoặc bán phế liệu."
+     ],
+     "recommendation": "Vật liệu sạch, khô và không lẫn tạp chất thì dễ tái chế hơn nhiều.",
+     "bin": "Thùng rác tái chế (xanh dương)"
+    },
+    {
+     "name": "Cốc / ly dùng một lần",
+     "category": "nonrecyclable",
+     "instructions": [
+      "Gói kín mảnh vỡ sắc nhọn trước khi bỏ.",
+      "Không trộn lẫn với rác tái chế hoặc rác hữu cơ.",
+      "Bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Hạn chế túi nilon và đồ dùng một lần để giảm loại rác này.",
+     "bin": "Thùng rác vô cơ / rác còn lại (xám)"
+    },
+    {
+     "name": "Nĩa",
+     "category": "nonrecyclable",
+     "instructions": [
+      "Gói kín mảnh vỡ sắc nhọn trước khi bỏ.",
+      "Không trộn lẫn với rác tái chế hoặc rác hữu cơ.",
+      "Bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Hạn chế túi nilon và đồ dùng một lần để giảm loại rác này.",
+     "bin": "Thùng rác vô cơ / rác còn lại (xám)"
+    },
+    {
+     "name": "Dao",
+     "category": "nonrecyclable",
+     "instructions": [
+      "Gói kín mảnh vỡ sắc nhọn trước khi bỏ.",
+      "Không trộn lẫn với rác tái chế hoặc rác hữu cơ.",
+      "Bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Hạn chế túi nilon và đồ dùng một lần để giảm loại rác này.",
+     "bin": "Thùng rác vô cơ / rác còn lại (xám)"
+    },
+    {
+     "name": "Thìa",
+     "category": "nonrecyclable",
+     "instructions": [
+      "Gói kín mảnh vỡ sắc nhọn trước khi bỏ.",
+      "Không trộn lẫn với rác tái chế hoặc rác hữu cơ.",
+      "Bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Hạn chế túi nilon và đồ dùng một lần để giảm loại rác này.",
+     "bin": "Thùng rác vô cơ / rác còn lại (xám)"
+    },
+    {
+     "name": "Bát / tô",
+     "category": "nonrecyclable",
+     "instructions": [
+      "Gói kín mảnh vỡ sắc nhọn trước khi bỏ.",
+      "Không trộn lẫn với rác tái chế hoặc rác hữu cơ.",
+      "Bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Hạn chế túi nilon và đồ dùng một lần để giảm loại rác này.",
+     "bin": "Thùng rác vô cơ / rác còn lại (xám)"
+    },
+    {
+     "name": "Vỏ trái cây",
+     "category": "organic",
+     "instructions": [
+      "Tách khỏi túi, hộp đựng.",
+      "Bỏ vào thùng rác hữu cơ.",
+      "Có thể ủ phân compost tại nhà."
+     ],
+     "recommendation": "Vỏ trái cây phân hủy nhanh, rất phù hợp để ủ phân bón cho cây.",
+     "bin": "Thùng rác hữu cơ (xanh lá)"
+    },
+    {
+     "name": "Vỏ trái cây",
+     "category": "organic",
+     "instructions": [
+      "Tách khỏi túi, hộp đựng.",
+      "Bỏ vào thùng rác hữu cơ.",
+      "Có thể ủ phân compost tại nhà."
+     ],
+     "recommendation": "Vỏ trái cây phân hủy nhanh, rất phù hợp để ủ phân bón cho cây.",
+     "bin": "Thùng rác hữu cơ (xanh lá)"
+    },
+    {
+     "name": "Thức ăn thừa",
+     "category": "organic",
+     "instructions": [
+      "Chắt bớt nước canh.",
+      "Tách khỏi hộp, túi đựng.",
+      "Bỏ vào thùng rác hữu cơ."
+     ],
+     "recommendation": "Có thể ủ compost hoặc làm thức ăn chăn nuôi (nếu phù hợp).",
+     "bin": "Thùng rác hữu cơ (xanh lá)"
+    },
+    {
+     "name": "Vỏ trái cây",
+     "category": "organic",
+     "instructions": [
+      "Tách khỏi túi, hộp đựng.",
+      "Bỏ vào thùng rác hữu cơ.",
+      "Có thể ủ phân compost tại nhà."
+     ],
+     "recommendation": "Vỏ trái cây phân hủy nhanh, rất phù hợp để ủ phân bón cho cây.",
+     "bin": "Thùng rác hữu cơ (xanh lá)"
+    },
+    {
+     "name": "Rau củ quả",
+     "category": "organic",
+     "instructions": [
+      "Tách khỏi túi nilon, hộp và giấy gói.",
+      "Để ráo nước trước khi bỏ.",
+      "Bỏ vào thùng rác hữu cơ.",
+      "Có thể ủ phân compost tại nhà."
+     ],
+     "recommendation": "Rác hữu cơ có thể ủ thành phân bón hoặc khí sinh học thay vì đem chôn lấp.",
+     "bin": "Thùng rác hữu cơ (xanh lá)"
+    },
+    {
+     "name": "Rau củ quả",
+     "category": "organic",
+     "instructions": [
+      "Tách khỏi túi nilon, hộp và giấy gói.",
+      "Để ráo nước trước khi bỏ.",
+      "Bỏ vào thùng rác hữu cơ.",
+      "Có thể ủ phân compost tại nhà."
+     ],
+     "recommendation": "Rác hữu cơ có thể ủ thành phân bón hoặc khí sinh học thay vì đem chôn lấp.",
+     "bin": "Thùng rác hữu cơ (xanh lá)"
+    },
+    {
+     "name": "Thức ăn thừa",
+     "category": "organic",
+     "instructions": [
+      "Chắt bớt nước canh.",
+      "Tách khỏi hộp, túi đựng.",
+      "Bỏ vào thùng rác hữu cơ."
+     ],
+     "recommendation": "Có thể ủ compost hoặc làm thức ăn chăn nuôi (nếu phù hợp).",
+     "bin": "Thùng rác hữu cơ (xanh lá)"
+    },
+    {
+     "name": "Thức ăn thừa",
+     "category": "organic",
+     "instructions": [
+      "Chắt bớt nước canh.",
+      "Tách khỏi hộp, túi đựng.",
+      "Bỏ vào thùng rác hữu cơ."
+     ],
+     "recommendation": "Có thể ủ compost hoặc làm thức ăn chăn nuôi (nếu phù hợp).",
+     "bin": "Thùng rác hữu cơ (xanh lá)"
+    },
+    {
+     "name": "Thức ăn thừa",
+     "category": "organic",
+     "instructions": [
+      "Chắt bớt nước canh.",
+      "Tách khỏi hộp, túi đựng.",
+      "Bỏ vào thùng rác hữu cơ."
+     ],
+     "recommendation": "Có thể ủ compost hoặc làm thức ăn chăn nuôi (nếu phù hợp).",
+     "bin": "Thùng rác hữu cơ (xanh lá)"
+    },
+    {
+     "name": "Thức ăn thừa",
+     "category": "organic",
+     "instructions": [
+      "Chắt bớt nước canh.",
+      "Tách khỏi hộp, túi đựng.",
+      "Bỏ vào thùng rác hữu cơ."
+     ],
+     "recommendation": "Có thể ủ compost hoặc làm thức ăn chăn nuôi (nếu phù hợp).",
+     "bin": "Thùng rác hữu cơ (xanh lá)"
+    },
+    {
+     "name": "Chair",
+     "category": "other",
+     "instructions": [
+      "Kiểm tra lại vật thể bằng mắt.",
+      "Đối chiếu hướng dẫn trong mục Kiến thức môi trường.",
+      "Nếu không chắc chắn, bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Thêm lớp này vào ai/yolo/class_map.yaml hoặc vào dữ liệu huấn luyện để AI xếp nhóm chính xác hơn.",
+     "bin": "Cần kiểm tra thủ công"
+    },
+    {
+     "name": "Couch",
+     "category": "other",
+     "instructions": [
+      "Kiểm tra lại vật thể bằng mắt.",
+      "Đối chiếu hướng dẫn trong mục Kiến thức môi trường.",
+      "Nếu không chắc chắn, bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Thêm lớp này vào ai/yolo/class_map.yaml hoặc vào dữ liệu huấn luyện để AI xếp nhóm chính xác hơn.",
+     "bin": "Cần kiểm tra thủ công"
+    },
+    {
+     "name": "Potted plant",
+     "category": "other",
+     "instructions": [
+      "Kiểm tra lại vật thể bằng mắt.",
+      "Đối chiếu hướng dẫn trong mục Kiến thức môi trường.",
+      "Nếu không chắc chắn, bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Thêm lớp này vào ai/yolo/class_map.yaml hoặc vào dữ liệu huấn luyện để AI xếp nhóm chính xác hơn.",
+     "bin": "Cần kiểm tra thủ công"
+    },
+    {
+     "name": "Bed",
+     "category": "other",
+     "instructions": [
+      "Kiểm tra lại vật thể bằng mắt.",
+      "Đối chiếu hướng dẫn trong mục Kiến thức môi trường.",
+      "Nếu không chắc chắn, bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Thêm lớp này vào ai/yolo/class_map.yaml hoặc vào dữ liệu huấn luyện để AI xếp nhóm chính xác hơn.",
+     "bin": "Cần kiểm tra thủ công"
+    },
+    {
+     "name": "Dining table",
+     "category": "other",
+     "instructions": [
+      "Kiểm tra lại vật thể bằng mắt.",
+      "Đối chiếu hướng dẫn trong mục Kiến thức môi trường.",
+      "Nếu không chắc chắn, bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Thêm lớp này vào ai/yolo/class_map.yaml hoặc vào dữ liệu huấn luyện để AI xếp nhóm chính xác hơn.",
+     "bin": "Cần kiểm tra thủ công"
+    },
+    {
+     "name": "Toilet",
+     "category": "other",
+     "instructions": [
+      "Kiểm tra lại vật thể bằng mắt.",
+      "Đối chiếu hướng dẫn trong mục Kiến thức môi trường.",
+      "Nếu không chắc chắn, bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Thêm lớp này vào ai/yolo/class_map.yaml hoặc vào dữ liệu huấn luyện để AI xếp nhóm chính xác hơn.",
+     "bin": "Cần kiểm tra thủ công"
+    },
+    {
+     "name": "Thiết bị điện tử",
+     "category": "ewaste",
+     "instructions": [
+      "Sao lưu và xóa dữ liệu cá nhân.",
+      "Tháo pin nếu được và thu gom riêng.",
+      "Không tự tháo dỡ hay đập phá.",
+      "Mang đến điểm thu hồi hoặc chương trình thu cũ đổi mới."
+     ],
+     "recommendation": "Thiết bị điện tử chứa kim loại quý, có thể thu hồi qua đơn vị tái chế chuyên dụng.",
+     "bin": "Điểm thu hồi rác điện tử (tím)"
+    },
+    {
+     "name": "Thiết bị điện tử",
+     "category": "ewaste",
+     "instructions": [
+      "Sao lưu và xóa dữ liệu cá nhân.",
+      "Tháo pin nếu được và thu gom riêng.",
+      "Không tự tháo dỡ hay đập phá.",
+      "Mang đến điểm thu hồi hoặc chương trình thu cũ đổi mới."
+     ],
+     "recommendation": "Thiết bị điện tử chứa kim loại quý, có thể thu hồi qua đơn vị tái chế chuyên dụng.",
+     "bin": "Điểm thu hồi rác điện tử (tím)"
+    },
+    {
+     "name": "Thiết bị điện tử",
+     "category": "ewaste",
+     "instructions": [
+      "Sao lưu và xóa dữ liệu cá nhân.",
+      "Tháo pin nếu được và thu gom riêng.",
+      "Không tự tháo dỡ hay đập phá.",
+      "Mang đến điểm thu hồi hoặc chương trình thu cũ đổi mới."
+     ],
+     "recommendation": "Thiết bị điện tử chứa kim loại quý, có thể thu hồi qua đơn vị tái chế chuyên dụng.",
+     "bin": "Điểm thu hồi rác điện tử (tím)"
+    },
+    {
+     "name": "Thiết bị điện tử",
+     "category": "ewaste",
+     "instructions": [
+      "Sao lưu và xóa dữ liệu cá nhân.",
+      "Tháo pin nếu được và thu gom riêng.",
+      "Không tự tháo dỡ hay đập phá.",
+      "Mang đến điểm thu hồi hoặc chương trình thu cũ đổi mới."
+     ],
+     "recommendation": "Thiết bị điện tử chứa kim loại quý, có thể thu hồi qua đơn vị tái chế chuyên dụng.",
+     "bin": "Điểm thu hồi rác điện tử (tím)"
+    },
+    {
+     "name": "Thiết bị điện tử",
+     "category": "ewaste",
+     "instructions": [
+      "Sao lưu và xóa dữ liệu cá nhân.",
+      "Tháo pin nếu được và thu gom riêng.",
+      "Không tự tháo dỡ hay đập phá.",
+      "Mang đến điểm thu hồi hoặc chương trình thu cũ đổi mới."
+     ],
+     "recommendation": "Thiết bị điện tử chứa kim loại quý, có thể thu hồi qua đơn vị tái chế chuyên dụng.",
+     "bin": "Điểm thu hồi rác điện tử (tím)"
+    },
+    {
+     "name": "Điện thoại cũ",
+     "category": "ewaste",
+     "instructions": [
+      "Sao lưu và xóa dữ liệu.",
+      "Tháo SIM, thẻ nhớ.",
+      "Mang đến điểm thu hồi hoặc chương trình thu cũ đổi mới."
+     ],
+     "recommendation": "Thiết bị điện tử chứa kim loại quý, có thể thu hồi qua đơn vị tái chế chuyên dụng.",
+     "bin": "Điểm thu hồi rác điện tử (tím)"
+    },
+    {
+     "name": "Lò vi sóng",
+     "category": "ewaste",
+     "instructions": [
+      "Sao lưu và xóa dữ liệu cá nhân.",
+      "Tháo pin nếu được và thu gom riêng.",
+      "Không tự tháo dỡ hay đập phá.",
+      "Mang đến điểm thu hồi hoặc chương trình thu cũ đổi mới."
+     ],
+     "recommendation": "Thiết bị điện tử chứa kim loại quý, có thể thu hồi qua đơn vị tái chế chuyên dụng.",
+     "bin": "Điểm thu hồi rác điện tử (tím)"
+    },
+    {
+     "name": "Lò nướng",
+     "category": "ewaste",
+     "instructions": [
+      "Sao lưu và xóa dữ liệu cá nhân.",
+      "Tháo pin nếu được và thu gom riêng.",
+      "Không tự tháo dỡ hay đập phá.",
+      "Mang đến điểm thu hồi hoặc chương trình thu cũ đổi mới."
+     ],
+     "recommendation": "Thiết bị điện tử chứa kim loại quý, có thể thu hồi qua đơn vị tái chế chuyên dụng.",
+     "bin": "Điểm thu hồi rác điện tử (tím)"
+    },
+    {
+     "name": "Máy nướng bánh mì",
+     "category": "ewaste",
+     "instructions": [
+      "Sao lưu và xóa dữ liệu cá nhân.",
+      "Tháo pin nếu được và thu gom riêng.",
+      "Không tự tháo dỡ hay đập phá.",
+      "Mang đến điểm thu hồi hoặc chương trình thu cũ đổi mới."
+     ],
+     "recommendation": "Thiết bị điện tử chứa kim loại quý, có thể thu hồi qua đơn vị tái chế chuyên dụng.",
+     "bin": "Điểm thu hồi rác điện tử (tím)"
+    },
+    {
+     "name": "Sink",
+     "category": "other",
+     "instructions": [
+      "Kiểm tra lại vật thể bằng mắt.",
+      "Đối chiếu hướng dẫn trong mục Kiến thức môi trường.",
+      "Nếu không chắc chắn, bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Thêm lớp này vào ai/yolo/class_map.yaml hoặc vào dữ liệu huấn luyện để AI xếp nhóm chính xác hơn.",
+     "bin": "Cần kiểm tra thủ công"
+    },
+    {
+     "name": "Tủ lạnh",
+     "category": "ewaste",
+     "instructions": [
+      "Sao lưu và xóa dữ liệu cá nhân.",
+      "Tháo pin nếu được và thu gom riêng.",
+      "Không tự tháo dỡ hay đập phá.",
+      "Mang đến điểm thu hồi hoặc chương trình thu cũ đổi mới."
+     ],
+     "recommendation": "Thiết bị điện tử chứa kim loại quý, có thể thu hồi qua đơn vị tái chế chuyên dụng.",
+     "bin": "Điểm thu hồi rác điện tử (tím)"
+    },
+    {
+     "name": "Sách / vở cũ",
+     "category": "recyclable",
+     "instructions": [
+      "Làm sạch và để khô.",
+      "Tháo nắp, bóc nhãn nếu được.",
+      "Ép hoặc gấp gọn để tiết kiệm chỗ.",
+      "Bỏ vào thùng rác tái chế hoặc bán phế liệu."
+     ],
+     "recommendation": "Vật liệu sạch, khô và không lẫn tạp chất thì dễ tái chế hơn nhiều.",
+     "bin": "Thùng rác tái chế (xanh dương)"
+    },
+    {
+     "name": "Clock",
+     "category": "other",
+     "instructions": [
+      "Kiểm tra lại vật thể bằng mắt.",
+      "Đối chiếu hướng dẫn trong mục Kiến thức môi trường.",
+      "Nếu không chắc chắn, bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Thêm lớp này vào ai/yolo/class_map.yaml hoặc vào dữ liệu huấn luyện để AI xếp nhóm chính xác hơn.",
+     "bin": "Cần kiểm tra thủ công"
+    },
+    {
+     "name": "Gốm sứ vỡ",
+     "category": "nonrecyclable",
+     "instructions": [
+      "Gói kín mảnh vỡ bằng giấy báo hoặc hộp.",
+      "Ghi chú “vật sắc nhọn” bên ngoài.",
+      "Bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Gốm sứ không tái chế cùng thủy tinh; đồ còn dùng được nên cho tặng.",
+     "bin": "Thùng rác vô cơ / rác còn lại (xám)"
+    },
+    {
+     "name": "Kéo (kim loại)",
+     "category": "recyclable",
+     "instructions": [
+      "Làm sạch và để khô.",
+      "Tháo nắp, bóc nhãn nếu được.",
+      "Ép hoặc gấp gọn để tiết kiệm chỗ.",
+      "Bỏ vào thùng rác tái chế hoặc bán phế liệu."
+     ],
+     "recommendation": "Vật liệu sạch, khô và không lẫn tạp chất thì dễ tái chế hơn nhiều.",
+     "bin": "Thùng rác tái chế (xanh dương)"
+    },
+    {
+     "name": "Thú bông",
+     "category": "nonrecyclable",
+     "instructions": [
+      "Gói kín mảnh vỡ sắc nhọn trước khi bỏ.",
+      "Không trộn lẫn với rác tái chế hoặc rác hữu cơ.",
+      "Bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Hạn chế túi nilon và đồ dùng một lần để giảm loại rác này.",
+     "bin": "Thùng rác vô cơ / rác còn lại (xám)"
+    },
+    {
+     "name": "Máy sấy tóc",
+     "category": "ewaste",
+     "instructions": [
+      "Sao lưu và xóa dữ liệu cá nhân.",
+      "Tháo pin nếu được và thu gom riêng.",
+      "Không tự tháo dỡ hay đập phá.",
+      "Mang đến điểm thu hồi hoặc chương trình thu cũ đổi mới."
+     ],
+     "recommendation": "Thiết bị điện tử chứa kim loại quý, có thể thu hồi qua đơn vị tái chế chuyên dụng.",
+     "bin": "Điểm thu hồi rác điện tử (tím)"
+    },
+    {
+     "name": "Bàn chải đánh răng",
+     "category": "nonrecyclable",
+     "instructions": [
+      "Gói kín mảnh vỡ sắc nhọn trước khi bỏ.",
+      "Không trộn lẫn với rác tái chế hoặc rác hữu cơ.",
+      "Bỏ vào thùng rác vô cơ."
+     ],
+     "recommendation": "Hạn chế túi nilon và đồ dùng một lần để giảm loại rác này.",
+     "bin": "Thùng rác vô cơ / rác còn lại (xám)"
+    }
+   ],
+   "keep": [
+    0,
+    24,
+    25,
+    26,
+    28,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    62,
+    63,
+    64,
+    65,
+    66,
+    67,
+    68,
+    69,
+    70,
+    72,
+    73,
+    75,
+    76,
+    77,
+    78,
+    79
+   ]
+  },
+  "openvocab": {
+   "file": "openvocab.onnx",
+   "weights": "yoloe-ecoai.pt",
+   "imgsz": 640,
+   "hash": "b9625a175488",
+   "size": 19662505,
+   "names": [
+    "battery",
+    "car battery",
+    "light bulb",
+    "fluorescent tube",
+    "power bank",
+    "syringe",
+    "medicine blister pack",
+    "spray can",
+    "paint can",
+    "lighter",
+    "thermometer",
+    "electric cable",
+    "phone charger",
+    "circuit board",
+    "headphones"
+   ],
+   "guides": [
+    {
+     "name": "Pin",
+     "category": "hazardous",
+     "instructions": [
+      "Không bỏ chung với rác sinh hoạt.",
+      "Dán băng keo hai cực nếu pin còn điện.",
+      "Cho vào hộp riêng, để nơi khô ráo.",
+      "Mang đến điểm thu gom pin."
+     ],
+     "recommendation": "Pin chứa kim loại nặng; vứt sai cách có thể gây cháy và rò rỉ ra đất, nước.",
+     "bin": "Điểm thu gom rác nguy hại (đỏ)"
+    },
+    {
+     "name": "Ắc quy",
+     "category": "hazardous",
+     "instructions": [
+      "Để thẳng đứng, không làm đổ dung dịch axit.",
+      "Không tự tháo vỏ.",
+      "Mang đến cửa hàng ắc quy hoặc điểm thu gom rác nguy hại."
+     ],
+     "recommendation": "Rác nguy hại chứa chất độc hoặc kim loại nặng. Xử lý sai có thể gây cháy nổ và ô nhiễm đất, nước.",
+     "bin": "Điểm thu gom rác nguy hại (đỏ)"
+    },
+    {
+     "name": "Bóng đèn huỳnh quang",
+     "category": "hazardous",
+     "instructions": [
+      "Không làm vỡ bóng (có thể chứa hơi thủy ngân).",
+      "Bọc trong hộp hoặc giấy báo.",
+      "Mang đến điểm thu gom rác nguy hại."
+     ],
+     "recommendation": "Rác nguy hại chứa chất độc hoặc kim loại nặng. Xử lý sai có thể gây cháy nổ và ô nhiễm đất, nước.",
+     "bin": "Điểm thu gom rác nguy hại (đỏ)"
+    },
+    {
+     "name": "Bóng đèn huỳnh quang",
+     "category": "hazardous",
+     "instructions": [
+      "Không làm vỡ bóng (có thể chứa hơi thủy ngân).",
+      "Bọc trong hộp hoặc giấy báo.",
+      "Mang đến điểm thu gom rác nguy hại."
+     ],
+     "recommendation": "Rác nguy hại chứa chất độc hoặc kim loại nặng. Xử lý sai có thể gây cháy nổ và ô nhiễm đất, nước.",
+     "bin": "Điểm thu gom rác nguy hại (đỏ)"
+    },
+    {
+     "name": "Pin dự phòng",
+     "category": "hazardous",
+     "instructions": [
+      "Không bỏ chung với rác sinh hoạt.",
+      "Giữ nguyên bao bì, không đổ hóa chất xuống cống.",
+      "Bọc kín, để nơi khô ráo, xa tầm tay trẻ em.",
+      "Mang đến điểm thu gom rác nguy hại."
+     ],
+     "recommendation": "Rác nguy hại chứa chất độc hoặc kim loại nặng. Xử lý sai có thể gây cháy nổ và ô nhiễm đất, nước.",
+     "bin": "Điểm thu gom rác nguy hại (đỏ)"
+    },
+    {
+     "name": "Kim tiêm",
+     "category": "hazardous",
+     "instructions": [
+      "Không bỏ chung với rác sinh hoạt.",
+      "Giữ nguyên bao bì, không đổ hóa chất xuống cống.",
+      "Bọc kín, để nơi khô ráo, xa tầm tay trẻ em.",
+      "Mang đến điểm thu gom rác nguy hại."
+     ],
+     "recommendation": "Rác nguy hại chứa chất độc hoặc kim loại nặng. Xử lý sai có thể gây cháy nổ và ô nhiễm đất, nước.",
+     "bin": "Điểm thu gom rác nguy hại (đỏ)"
+    },
+    {
+     "name": "Vỉ thuốc",
+     "category": "hazardous",
+     "instructions": [
+      "Không bỏ chung với rác sinh hoạt.",
+      "Giữ nguyên bao bì, không đổ hóa chất xuống cống.",
+      "Bọc kín, để nơi khô ráo, xa tầm tay trẻ em.",
+      "Mang đến điểm thu gom rác nguy hại."
+     ],
+     "recommendation": "Rác nguy hại chứa chất độc hoặc kim loại nặng. Xử lý sai có thể gây cháy nổ và ô nhiễm đất, nước.",
+     "bin": "Điểm thu gom rác nguy hại (đỏ)"
+    },
+    {
+     "name": "Bình xịt",
+     "category": "hazardous",
+     "instructions": [
+      "Không bỏ chung với rác sinh hoạt.",
+      "Giữ nguyên bao bì, không đổ hóa chất xuống cống.",
+      "Bọc kín, để nơi khô ráo, xa tầm tay trẻ em.",
+      "Mang đến điểm thu gom rác nguy hại."
+     ],
+     "recommendation": "Rác nguy hại chứa chất độc hoặc kim loại nặng. Xử lý sai có thể gây cháy nổ và ô nhiễm đất, nước.",
+     "bin": "Điểm thu gom rác nguy hại (đỏ)"
+    },
+    {
+     "name": "Thùng sơn",
+     "category": "hazardous",
+     "instructions": [
+      "Không bỏ chung với rác sinh hoạt.",
+      "Giữ nguyên bao bì, không đổ hóa chất xuống cống.",
+      "Bọc kín, để nơi khô ráo, xa tầm tay trẻ em.",
+      "Mang đến điểm thu gom rác nguy hại."
+     ],
+     "recommendation": "Rác nguy hại chứa chất độc hoặc kim loại nặng. Xử lý sai có thể gây cháy nổ và ô nhiễm đất, nước.",
+     "bin": "Điểm thu gom rác nguy hại (đỏ)"
+    },
+    {
+     "name": "Bật lửa",
+     "category": "hazardous",
+     "instructions": [
+      "Không bỏ chung với rác sinh hoạt.",
+      "Giữ nguyên bao bì, không đổ hóa chất xuống cống.",
+      "Bọc kín, để nơi khô ráo, xa tầm tay trẻ em.",
+      "Mang đến điểm thu gom rác nguy hại."
+     ],
+     "recommendation": "Rác nguy hại chứa chất độc hoặc kim loại nặng. Xử lý sai có thể gây cháy nổ và ô nhiễm đất, nước.",
+     "bin": "Điểm thu gom rác nguy hại (đỏ)"
+    },
+    {
+     "name": "Nhiệt kế (có thể chứa thủy ngân)",
+     "category": "hazardous",
+     "instructions": [
+      "Không bỏ chung với rác sinh hoạt.",
+      "Giữ nguyên bao bì, không đổ hóa chất xuống cống.",
+      "Bọc kín, để nơi khô ráo, xa tầm tay trẻ em.",
+      "Mang đến điểm thu gom rác nguy hại."
+     ],
+     "recommendation": "Rác nguy hại chứa chất độc hoặc kim loại nặng. Xử lý sai có thể gây cháy nổ và ô nhiễm đất, nước.",
+     "bin": "Điểm thu gom rác nguy hại (đỏ)"
+    },
+    {
+     "name": "Dây điện",
+     "category": "ewaste",
+     "instructions": [
+      "Cuộn gọn và buộc lại.",
+      "Không đốt để lấy lõi đồng.",
+      "Mang đến điểm thu hồi rác điện tử."
+     ],
+     "recommendation": "Thiết bị điện tử chứa kim loại quý, có thể thu hồi qua đơn vị tái chế chuyên dụng.",
+     "bin": "Điểm thu hồi rác điện tử (tím)"
+    },
+    {
+     "name": "Sạc điện thoại",
+     "category": "ewaste",
+     "instructions": [
+      "Sao lưu và xóa dữ liệu cá nhân.",
+      "Tháo pin nếu được và thu gom riêng.",
+      "Không tự tháo dỡ hay đập phá.",
+      "Mang đến điểm thu hồi hoặc chương trình thu cũ đổi mới."
+     ],
+     "recommendation": "Thiết bị điện tử chứa kim loại quý, có thể thu hồi qua đơn vị tái chế chuyên dụng.",
+     "bin": "Điểm thu hồi rác điện tử (tím)"
+    },
+    {
+     "name": "Linh kiện điện tử",
+     "category": "ewaste",
+     "instructions": [
+      "Sao lưu và xóa dữ liệu cá nhân.",
+      "Tháo pin nếu được và thu gom riêng.",
+      "Không tự tháo dỡ hay đập phá.",
+      "Mang đến điểm thu hồi hoặc chương trình thu cũ đổi mới."
+     ],
+     "recommendation": "Thiết bị điện tử chứa kim loại quý, có thể thu hồi qua đơn vị tái chế chuyên dụng.",
+     "bin": "Điểm thu hồi rác điện tử (tím)"
+    },
+    {
+     "name": "Tai nghe",
+     "category": "ewaste",
+     "instructions": [
+      "Sao lưu và xóa dữ liệu cá nhân.",
+      "Tháo pin nếu được và thu gom riêng.",
+      "Không tự tháo dỡ hay đập phá.",
+      "Mang đến điểm thu hồi hoặc chương trình thu cũ đổi mới."
+     ],
+     "recommendation": "Thiết bị điện tử chứa kim loại quý, có thể thu hồi qua đơn vị tái chế chuyên dụng.",
+     "bin": "Điểm thu hồi rác điện tử (tím)"
+    }
+   ]
+  }
+ },
+ "defaults": {
+  "yolo_conf": 0.35,
+  "yolo_iou": 0.45,
+  "yolo_max_det": 50,
+  "openvocab_conf": 0.25
+ }
+}

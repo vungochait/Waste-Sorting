@@ -29,13 +29,16 @@ export function SystemStatusProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  // Bản web: trạng thái model đổi khi trình duyệt tải xong model -> cập nhật ngay, không cần poll nhanh.
+  useEffect(() => api.subscribe(() => void refresh()), [refresh])
+
   useEffect(() => {
     let cancelled = false
     const tick = async () => {
       await refresh()
       if (cancelled) return
       // Poll nhanh khi model đang nạp hoặc backend chưa lên, chậm khi mọi thứ ổn định.
-      const busy = !status || [status.models.yolo.state, status.models.sam.state].some((s) => s === 'loading' || s === 'not_loaded')
+      const busy = !status || (status.mode !== 'browser' && [status.models.yolo.state, status.models.sam.state].some((s) => s === 'loading' || s === 'not_loaded'))
       timer.current = window.setTimeout(tick, busy ? 3000 : 20000)
     }
     tick()

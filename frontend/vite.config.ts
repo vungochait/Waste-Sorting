@@ -14,9 +14,12 @@ export default defineConfig(({ mode }) => {
     '/api': { target: backend, changeOrigin: true },
     '/uploads': { target: backend, changeOrigin: true },
   }
+  // Giống netlify.toml: cho phép onnxruntime-web chạy đa luồng khi VITE_AI_MODE=browser.
+  const headers = { 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'credentialless' }
   return {
     plugins: [react()],
-    server: { port: 5173, host: true, proxy },
-    preview: { port: 4173, proxy },
+    server: { port: 5173, host: true, proxy, headers },
+    preview: { port: 4173, proxy, headers },
+    optimizeDeps: { exclude: ['onnxruntime-web'] },
   }
 })

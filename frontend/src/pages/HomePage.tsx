@@ -228,7 +228,7 @@ export default function HomePage() {
         <div className="flex flex-wrap items-center justify-between gap-6 rounded-3xl bg-eco-900 p-8 sm:p-12">
           <div className="max-w-xl">
             <h2 className="text-2xl font-bold text-white sm:text-3xl">Thử với một bức ảnh rác trong nhà bạn</h2>
-            <p className="mt-2 text-base text-eco-200">Ảnh được xử lý trên máy chủ cục bộ của bạn, không gửi ra ngoài.</p>
+            <p className="mt-2 text-base text-eco-200">{api.mode === 'browser' ? 'AI chạy ngay trên thiết bị của bạn, ảnh không gửi đi đâu.' : 'Ảnh được xử lý trên máy chủ cục bộ của bạn, không gửi ra ngoài.'}</p>
           </div>
           <Link to="/detect" className="btn min-h-[52px] bg-white px-6 text-base text-eco-900 hover:bg-eco-50">
             Bắt đầu phân loại <ArrowRight size={18} aria-hidden="true" />

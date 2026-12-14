@@ -8,3 +8,6 @@ Dockerfile text eol=lf
 # Script Windows PowerShell
 *.ps1 text eol=crlf
 *.pt binary
+# File model và WebAssembly là nhị phân: không đổi CRLF/LF, không diff.
+*.onnx binary
+*.wasm binary

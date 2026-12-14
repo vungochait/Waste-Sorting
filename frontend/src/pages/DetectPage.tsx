@@ -136,6 +136,8 @@ export default function DetectPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   useEffect(() => () => abortRef.current?.abort(), [])
+  // Bản web: bắt đầu tải model ngay khi mở trang để lần nhận diện đầu nhanh hơn.
+  useEffect(() => api.warmup(), [])
 
   const onDrop = (e: DragEvent) => {
     e.preventDefault()

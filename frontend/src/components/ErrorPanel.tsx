@@ -1,6 +1,6 @@
 import { AlertTriangle, PackageX, ServerCrash, Settings } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { API_TARGET, ApiError } from '../services/api'
+import { API_TARGET, ApiError, api as client } from '../services/api'
 
 /** Hiển thị lỗi từ API. Với lỗi thiếu model: hiển thị rõ đường dẫn và từng bước cấu hình. */
 export function ErrorPanel({ error, onRetry }: { error: ApiError | Error; onRetry?: () => void }) {
@@ -34,7 +34,7 @@ export function ErrorPanel({ error, onRetry }: { error: ApiError | Error; onRetr
           {body?.path && (
             <p className="mt-2 break-all font-mono text-xs text-slate-700">backend/{body.path}</p>
           )}
-          {unreachable && (
+          {unreachable && client.mode === 'server' && (
             <>
               <p className="mt-2 text-sm text-slate-700">
                 Backend đang cấu hình: <code className="break-all font-mono text-xs">{API_TARGET}</code>. Chạy backend cục bộ:

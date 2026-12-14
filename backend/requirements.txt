@@ -21,7 +21,8 @@ Pillow>=10.4
 PyYAML==6.0.2
 
 # YOLOv8 + SAM / SAM 2 (qua Ultralytics)
-ultralytics>=8.3.40,<9
+# Ghim đúng bản đã kiểm thử: YOLOE (yoloe-ecoai.pt) và checkpoint ecoai-waste.pt tạo bằng bản này.
+ultralytics==8.4.218
 
 # Tùy chọn:
 # psycopg2-binary==2.9.10            # nếu dùng PostgreSQL (DATABASE_URL=postgresql+psycopg2://...)

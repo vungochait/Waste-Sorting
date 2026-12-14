@@ -1,7 +1,7 @@
 import { Zap } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useSystemStatus } from '../hooks/useSystemStatus'
-import { API_TARGET } from '../services/api'
+import { API_TARGET, api } from '../services/api'
 import type { ModelState } from '../services/types'
 
 const STATE_LABEL: Record<ModelState, { text: string; dot: string }> = {
@@ -14,11 +14,12 @@ const STATE_LABEL: Record<ModelState, { text: string; dot: string }> = {
 
 export function ModelStatusCard() {
   const { status, error } = useSystemStatus()
+  const browser = api.mode === 'browser'
 
   if (error && !status) {
     return (
       <Link to="/settings" className="block rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-800 hover:bg-red-100">
-        <span className="font-semibold">Mất kết nối backend</span>
+        <span className="font-semibold">{browser ? 'Không tải được model AI' : 'Mất kết nối backend'}</span>
         <span className="mt-0.5 block break-all text-xs text-red-700">{API_TARGET}</span>
       </Link>
     )
@@ -33,7 +34,7 @@ export function ModelStatusCard() {
         ...(status.models.yolo_openvocab && status.models.yolo_openvocab.state !== 'disabled'
           ? [{ name: 'YOLOE', file: status.models.yolo_openvocab.weights.split('/').pop(), state: status.models.yolo_openvocab.state }]
           : []),
-        { name: 'SAM', file: status.models.sam.weights.split('/').pop(), state: status.models.sam.state },
+        ...(browser ? [] : [{ name: 'SAM', file: status.models.sam.weights.split('/').pop(), state: status.models.sam.state }]),
       ]
     : []
 
@@ -49,13 +50,13 @@ export function ModelStatusCard() {
               <span className="font-medium">{r.name}</span>
               <span className="truncate font-mono text-[11px] text-slate-500">{r.file}</span>
             </span>
-            <span className="shrink-0 text-xs text-slate-600">{STATE_LABEL[r.state].text}</span>
+            <span className="shrink-0 text-xs text-slate-600">{browser && r.state === 'not_loaded' ? 'tải khi dùng' : STATE_LABEL[r.state].text}</span>
           </span>
         ))}
         {status && (
           <span className="flex items-center gap-2 text-xs text-slate-600">
             <Zap size={14} aria-hidden="true" />
-            {status.models.device.cuda_available ? `CUDA · ${status.models.device.gpu_name ?? 'GPU'}` : 'CPU'}
+            {browser ? `Trong trình duyệt · ${status.models.device.device}` : status.models.device.cuda_available ? `CUDA · ${status.models.device.gpu_name ?? 'GPU'}` : 'CPU'}
           </span>
         )}
       </span>

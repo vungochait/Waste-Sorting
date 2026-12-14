@@ -140,7 +140,9 @@ export default function HistoryPage() {
       <PageHeader
         eyebrow="History"
         title="Lịch sử nhận diện"
-        description="Ảnh đã phân tích, vật thể, nhóm rác, độ tin cậy và kết quả phân đoạn được lưu tại máy chủ của bạn."
+        description={api.mode === 'browser'
+          ? 'Ảnh đã phân tích, vật thể, nhóm rác và độ tin cậy được lưu ngay trong trình duyệt trên máy này.'
+          : 'Ảnh đã phân tích, vật thể, nhóm rác, độ tin cậy và kết quả phân đoạn được lưu tại máy chủ của bạn.'}
         actions={data && data.total > 0 && !filtered ? (
           <button type="button" className="btn-danger" onClick={() => setToDelete('all')}><Trash2 size={18} aria-hidden="true" /> Xóa toàn bộ</button>
         ) : undefined}

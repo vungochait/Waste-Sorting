@@ -1,4 +1,4 @@
-import { CheckCircle2, Cpu, RefreshCw, RotateCcw, Save, Server } from 'lucide-react'
+import { CheckCircle2, Cpu, Globe, RefreshCw, RotateCcw, Save, Server } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { ErrorPanel } from '../components/ErrorPanel'
 import { Page, PageHeader, Spinner, Toggle } from '../components/ui'
@@ -23,8 +23,10 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
+const BROWSER = api.mode === 'browser'
+
 function ModelCard({ title, subtitle, slot, extra }: { title: string; subtitle: string; slot: ModelSlotStatus; extra?: ReactNode }) {
-  const st = STATE_TEXT[slot.state]
+  const st = BROWSER && slot.state === 'not_loaded' ? { text: 'Tải khi dùng', cls: 'bg-slate-100 text-slate-700' } : STATE_TEXT[slot.state]
   const classes = slot.classes ? Object.values(slot.classes) : []
   return (
     <section className="card flex flex-col gap-4 p-5" aria-label={title}>
@@ -36,8 +38,8 @@ function ModelCard({ title, subtitle, slot, extra }: { title: string; subtitle: 
         <span className={`chip ${st.cls}`}>{slot.state === 'ready' && <CheckCircle2 size={14} aria-hidden="true" />}{st.text}</span>
       </div>
       <dl>
-        <Row label="Weights">backend/{slot.weights}</Row>
-        <Row label="File tồn tại">{slot.weights_exists ? 'có' : 'không'}</Row>
+        <Row label={BROWSER ? 'File model' : 'Weights'}>{BROWSER ? slot.weights : `backend/${slot.weights}`}</Row>
+        {!BROWSER && <Row label="File tồn tại">{slot.weights_exists ? 'có' : 'không'}</Row>}
         {slot.backend && <Row label="Backend">{slot.backend}</Row>}
         {slot.task && <Row label="Task">{slot.task}</Row>}
         {slot.imgsz && <Row label="Cỡ ảnh huấn luyện">{slot.imgsz} px</Row>}
@@ -112,7 +114,9 @@ export default function SettingsPage() {
       <PageHeader
         eyebrow="Settings"
         title="Cài đặt & Model AI"
-        description="Trạng thái YOLO, SAM, thiết bị chạy inference và các ngưỡng nhận diện."
+        description={BROWSER
+          ? 'AI đang chạy ngay trong trình duyệt của bạn: ảnh không gửi đi đâu, lịch sử lưu trên máy này.'
+          : 'Trạng thái YOLO, SAM, thiết bị chạy inference và các ngưỡng nhận diện.'}
         actions={
           <button type="button" className="btn-secondary" onClick={reload} disabled={reloading || !status}>
             {reloading ? <Spinner /> : <RefreshCw size={18} aria-hidden="true" />} Tải lại model
@@ -125,6 +129,21 @@ export default function SettingsPage() {
 
       {status && (
         <>
+          {BROWSER ? (
+          <section className="card p-5" aria-label="Chạy trong trình duyệt">
+            <h2 className="flex items-center gap-2 text-lg font-semibold"><Globe size={20} aria-hidden="true" /> Chạy trong trình duyệt</h2>
+            <dl className="mt-2">
+              <Row label="Công nghệ">ONNX Runtime Web · {dev?.device}</Row>
+              <Row label="Đa luồng">{status.browser?.isolated ? 'bật' : 'tắt (trình duyệt không hỗ trợ)'}</Row>
+              <Row label="Dung lượng model">{status.browser?.download_mb} MB (tải một lần, trình duyệt lưu lại)</Row>
+              <Row label="Lịch sử">IndexedDB trên máy này</Row>
+              <Row label="Cạnh ảnh tối đa">{status.config.max_image_side} px</Row>
+            </dl>
+            <p className="mt-3 text-sm leading-relaxed text-slate-600">
+              Bản web không cần máy chủ nên chạy 24/7. Phần phân đoạn SAM chỉ có khi chạy backend trên máy tính (xem README).
+            </p>
+          </section>
+          ) : (
           <div className="grid gap-4 md:grid-cols-2">
             <section className="card p-5" aria-label="Backend">
               <h2 className="flex items-center gap-2 text-lg font-semibold"><Server size={20} aria-hidden="true" /> Backend</h2>
@@ -149,6 +168,7 @@ export default function SettingsPage() {
               </dl>
             </section>
           </div>
+          )}
 
           <div className="grid gap-4 lg:grid-cols-2">
             <ModelCard title="YOLO · Object Detection" subtitle="Phát hiện vật thể, bounding box, nhãn, độ tin cậy" slot={status.models.yolo} />
@@ -158,14 +178,14 @@ export default function SettingsPage() {
             {status.models.yolo_openvocab && status.models.yolo_openvocab.state !== 'disabled' && (
               <ModelCard title="YOLOE · từ vựng mở" subtitle="Pin, bóng đèn, dây điện, sạc, kim tiêm, bình xịt… nhận diện theo tên, không cần huấn luyện" slot={status.models.yolo_openvocab} />
             )}
-            <ModelCard title="SAM · Segment Anything" subtitle="Phân đoạn từng vật thể từ box của YOLO" slot={status.models.sam} />
+            {!BROWSER && <ModelCard title="SAM · Segment Anything" subtitle="Phân đoạn từng vật thể từ box của YOLO" slot={status.models.sam} />}
           </div>
 
           {form && (
             <section className="card flex flex-col gap-5 p-5" aria-labelledby="inf-title">
               <div>
                 <h2 id="inf-title" className="text-lg font-semibold">Tham số nhận diện</h2>
-                <p className="text-sm text-slate-600">Áp dụng ngay cho các lần phân tích tiếp theo; lưu tại backend/runtime_settings.json.</p>
+                <p className="text-sm text-slate-600">Áp dụng ngay cho các lần phân tích tiếp theo; {BROWSER ? 'lưu trong trình duyệt này.' : 'lưu tại backend/runtime_settings.json.'}</p>
               </div>
               <div className="grid gap-5 md:grid-cols-2">
                 <label className="flex flex-col gap-2">
@@ -178,6 +198,7 @@ export default function SettingsPage() {
                   <input type="range" min={0.1} max={0.9} step={0.01} value={form.yolo_iou} onChange={(e) => setForm({ ...form, yolo_iou: Number(e.target.value) })} className="accent-eco-700" />
                   <span className="text-xs text-slate-600">Điều chỉnh việc gộp các box chồng lên nhau.</span>
                 </label>
+                {!BROWSER && (
                 <label className="flex flex-col gap-2">
                   <span className="label">Kích thước ảnh YOLO (imgsz)</span>
                   <select className="input" value={form.yolo_imgsz} onChange={(e) => setForm({ ...form, yolo_imgsz: Number(e.target.value) })}>
@@ -185,25 +206,29 @@ export default function SettingsPage() {
                   </select>
                   <span className="text-xs text-slate-600">Áp dụng cho model phụ. Model rác luôn chạy ở cỡ ảnh lúc huấn luyện để giữ độ chính xác.</span>
                 </label>
+                )}
                 <label className="flex flex-col gap-2">
                   <span className="label">Số vật thể tối đa / ảnh</span>
                   <input type="number" min={1} max={300} className="input" value={form.yolo_max_det} onChange={(e) => setForm({ ...form, yolo_max_det: Math.max(1, Math.min(300, Number(e.target.value) || 1)) })} />
                 </label>
               </div>
+              {!BROWSER && (
               <div>
                 <Toggle checked={form.sam_enabled} onChange={(v) => setForm({ ...form, sam_enabled: v })} label="Bật phân đoạn SAM" />
                 <p className="mt-1 text-xs text-slate-600">Tắt SAM nếu máy yếu: chỉ còn bounding box, không có mask và diện tích.</p>
               </div>
+              )}
               <div className="flex flex-wrap gap-2">
                 <button type="button" className="btn-primary" onClick={save} disabled={saving}>
                   {saving ? <Spinner /> : <Save size={18} aria-hidden="true" />} Lưu cấu hình
                 </button>
-                <button type="button" className="btn-ghost" onClick={reset}><RotateCcw size={18} aria-hidden="true" /> Khôi phục mặc định (.env)</button>
+                <button type="button" className="btn-ghost" onClick={reset}><RotateCcw size={18} aria-hidden="true" /> {BROWSER ? 'Khôi phục mặc định' : 'Khôi phục mặc định (.env)'}</button>
                 {saved && <span className="self-center text-sm font-medium text-eco-700" role="status">Đã lưu</span>}
               </div>
             </section>
           )}
 
+          {!BROWSER && (
           <section className="card p-5" aria-labelledby="env-title">
             <h2 id="env-title" className="text-lg font-semibold">Cấu hình model qua file .env</h2>
             <p className="mt-1 text-sm text-slate-600">Đường dẫn weights, thiết bị và backend SAM được đặt trong file <code className="font-mono">.env</code> ở thư mục gốc dự án. Sửa xong thì bấm “Tải lại model”.</p>
@@ -216,10 +241,11 @@ HALF_PRECISION=true    # FP16 khi có GPU
 MAX_UPLOAD_MB=10`}
             </pre>
           </section>
+          )}
         </>
       )}
 
-      {!status && !error && <div className="card flex items-center justify-center gap-2 p-12 text-slate-600"><Spinner /> Đang kiểm tra backend…</div>}
+      {!status && !error && <div className="card flex items-center justify-center gap-2 p-12 text-slate-600"><Spinner /> {BROWSER ? 'Đang chuẩn bị AI…' : 'Đang kiểm tra backend…'}</div>}
     </Page>
   )
 }
