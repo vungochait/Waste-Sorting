@@ -34,9 +34,20 @@ export interface WebMeta {
   categories: import('../types').Category[]
   models: { waste: ModelMeta; general?: ModelMeta; openvocab?: ModelMeta }
   defaults: { yolo_conf: number; yolo_iou: number; yolo_max_det: number; openvocab_conf: number; openvocab_min_ratio?: number }
+  /** MobileSAM (backend/scripts/export_web_sam.py): encoder chạy 1 lần/ảnh, decoder chạy cho từng box. */
+  sam?: {
+    encoder: { file: string; size: number; hash: string }
+    decoder: { file: string; size: number; hash: string }
+    weights: string
+    input_size: number
+    mask_size: number
+    pixel_mean: number[]
+    pixel_std: number[]
+  }
 }
 
-export type SlotKey = keyof WebMeta['models']
+export type DetectKey = keyof WebMeta['models']
+export type SlotKey = DetectKey | 'sam'
 export type SlotState = 'not_loaded' | 'loading' | 'ready' | 'error' | 'disabled'
 
 export interface DetectOptions {
@@ -83,11 +94,17 @@ async function webgpuAvailable(): Promise<boolean> {
   }
 }
 
-export const slots: Record<SlotKey, { state: SlotState; error: string | null; session: Session | null; promise: Promise<Session> | null; ep: Backend | null }> = {
-  waste: { state: 'not_loaded', error: null, session: null, promise: null, ep: null },
-  general: { state: 'not_loaded', error: null, session: null, promise: null, ep: null },
-  openvocab: { state: 'not_loaded', error: null, session: null, promise: null, ep: null },
+interface Slot {
+  state: SlotState
+  error: string | null
+  session: Session | null
+  /** SAM: decoder (session là encoder). */
+  extra: Session | null
+  promise: Promise<Session> | null
+  ep: Backend | null
 }
+const emptySlot = (): Slot => ({ state: 'not_loaded', error: null, session: null, extra: null, promise: null, ep: null })
+export const slots: Record<SlotKey, Slot> = { waste: emptySlot(), general: emptySlot(), openvocab: emptySlot(), sam: emptySlot() }
 
 const listeners = new Set<() => void>()
 export const onSlotChange = (fn: () => void) => {
@@ -107,7 +124,7 @@ export function loadMeta(): Promise<WebMeta> {
   return metaPromise
 }
 
-async function loadOrt(): Promise<Ort> {
+export async function loadOrt(): Promise<Ort> {
   ortPromise ??= (async () => {
     let ort: Ort
     if (accelPref() === 'auto' && (await webgpuAvailable())) {
@@ -137,27 +154,28 @@ export function loadSlot(key: SlotKey): Promise<Session> {
     emit()
     try {
       const [ort, meta] = await Promise.all([loadOrt(), loadMeta()])
-      const m = meta.models[key]
-      if (!m) {
+      const files = key === 'sam' ? (meta.sam ? [meta.sam.encoder, meta.sam.decoder] : []) : meta.models[key] ? [meta.models[key]] : []
+      if (!files.length) {
         slot.state = 'disabled'
         emit()
         throw new Error(`Bản web không có model ${key}.`)
       }
-      const url = `${MODELS_BASE}${m.file}?v=${m.hash}`
-      let session: Session
-      if (ortBackend === 'webgpu') {
-        try {
-          session = await ort.InferenceSession.create(url, { executionProviders: ['webgpu'], graphOptimizationLevel: 'all' })
-          slot.ep = 'webgpu'
-        } catch (err) {
-          console.warn(`[EcoAI] WebGPU không chạy được ${m.file}, chuyển sang CPU:`, err)
-          session = await ort.InferenceSession.create(url, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' })
-          slot.ep = 'wasm'
+      const create = async (f: { file: string; hash: string }): Promise<Session> => {
+        const url = `${MODELS_BASE}${f.file}?v=${f.hash}`
+        if (ortBackend === 'webgpu') {
+          try {
+            const s = await ort.InferenceSession.create(url, { executionProviders: ['webgpu'], graphOptimizationLevel: 'all' })
+            slot.ep = slot.ep === 'wasm' ? 'wasm' : 'webgpu'
+            return s
+          } catch (err) {
+            console.warn(`[EcoAI] WebGPU không chạy được ${f.file}, chuyển sang CPU:`, err)
+          }
         }
-      } else {
-        session = await ort.InferenceSession.create(url, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' })
         slot.ep = 'wasm'
+        return ort.InferenceSession.create(url, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' })
       }
+      const [session, extra] = await Promise.all(files.map(create))
+      slot.extra = extra ?? null
       slot.session = session
       slot.state = 'ready'
       emit()
@@ -178,7 +196,8 @@ export function loadSlot(key: SlotKey): Promise<Session> {
 export function resetSlots() {
   for (const slot of Object.values(slots)) {
     slot.session?.release().catch(() => undefined)
-    Object.assign(slot, { state: 'not_loaded', error: null, session: null, promise: null, ep: null })
+    slot.extra?.release().catch(() => undefined)
+    Object.assign(slot, emptySlot())
   }
   metaPromise = null
   emit()
@@ -284,7 +303,7 @@ function decode(out: Float32Array, dims: readonly number[], nc: number, opts: De
   return kept
 }
 
-export async function runModel(key: SlotKey, img: DecodedImage, opts: DetectOptions): Promise<{ meta: ModelMeta; dets: RawDetection[] }> {
+export async function runModel(key: DetectKey, img: DecodedImage, opts: DetectOptions): Promise<{ meta: ModelMeta; dets: RawDetection[] }> {
   const [ort, meta, session] = await Promise.all([loadOrt(), loadMeta(), loadSlot(key)])
   const m = meta.models[key]!
   const lb = letterbox(img, m.imgsz)

@@ -1531,5 +1531,30 @@
   "yolo_max_det": 50,
   "openvocab_conf": 0.25,
   "openvocab_min_ratio": 0.8
+ },
+ "sam": {
+  "encoder": {
+   "file": "sam_encoder.onnx",
+   "size": 16580942,
+   "hash": "ada134b3d024"
+  },
+  "decoder": {
+   "file": "sam_decoder.onnx",
+   "size": 8299684,
+   "hash": "aef60e51d34a"
+  },
+  "weights": "mobile_sam.pt",
+  "input_size": 1024,
+  "mask_size": 256,
+  "pixel_mean": [
+   123.675,
+   116.28,
+   103.53
+  ],
+  "pixel_std": [
+   58.395,
+   57.12,
+   57.375
+  ]
  }
 }

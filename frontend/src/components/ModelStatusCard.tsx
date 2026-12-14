@@ -34,7 +34,9 @@ export function ModelStatusCard() {
         ...(status.models.yolo_openvocab && status.models.yolo_openvocab.state !== 'disabled'
           ? [{ name: 'YOLOE', file: status.models.yolo_openvocab.weights.split('/').pop(), state: status.models.yolo_openvocab.state }]
           : []),
-        ...(browser ? [] : [{ name: 'SAM', file: status.models.sam.weights.split('/').pop(), state: status.models.sam.state }]),
+        ...(browser && !status.models.sam.weights_exists
+          ? []
+          : [{ name: 'SAM', file: browser ? 'MobileSAM' : status.models.sam.weights.split('/').pop(), state: status.models.sam.state }]),
       ]
     : []
 

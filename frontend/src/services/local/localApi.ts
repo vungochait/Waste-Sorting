@@ -1,7 +1,7 @@
 /**
  * "Backend" chạy ngay trong trình duyệt: cùng các hàm với services/api.ts (bản gọi FastAPI) nhưng
  * nhận diện bằng onnxruntime-web và lưu lịch sử vào IndexedDB. Dùng khi web được host tĩnh (Netlify)
- * mà không có máy chủ AI, nên trang chạy 24/7 miễn phí. Không có SAM (phân đoạn) ở chế độ này.
+ * mà không có máy chủ AI, nên trang chạy 24/7 miễn phí. Phân đoạn dùng MobileSAM (./sam.ts).
  */
 import { ApiError, throwIfAborted } from '../errors'
 import type {
@@ -21,24 +21,26 @@ import type {
 } from '../types'
 import { isWaste } from '../categories'
 import { type AccelPref, type DecodedImage, MAX_IMAGE_SIDE, type SlotKey, accelPref, decodeImage, detectObjects, loadMeta, loadSlot, onSlotChange, ortBackend, resetSlots, setAccelPref, slots } from './engine'
+import { segmentBoxes } from './sam'
 import * as store from './store'
 
 const SETTINGS_KEY = 'ecoai.settings'
 const MAX_UPLOAD_MB = 10
-const NO_SAM = 'Bản web chạy AI trong trình duyệt nên không có SAM (phân đoạn); vẫn có khung, nhãn và nhóm rác.'
+const NO_SAM = 'Bản web này chưa có model SAM (phân đoạn); vẫn có khung, nhãn và nhóm rác.'
 
 const ms = (t0: number) => Math.round((performance.now() - t0) * 10) / 10
 
 async function defaults(): Promise<RuntimeSettings> {
-  const d = (await loadMeta()).defaults
-  return { yolo_conf: d.yolo_conf, yolo_iou: d.yolo_iou, yolo_imgsz: 640, yolo_max_det: d.yolo_max_det, sam_enabled: false }
+  const meta = await loadMeta()
+  const d = meta.defaults
+  return { yolo_conf: d.yolo_conf, yolo_iou: d.yolo_iou, yolo_imgsz: 640, yolo_max_det: d.yolo_max_det, sam_enabled: !!meta.sam }
 }
 
 async function settings(): Promise<RuntimeSettings> {
   const base = await defaults()
   try {
     const stored = JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? '{}') as Partial<RuntimeSettings>
-    return { ...base, ...stored, sam_enabled: false }
+    return { ...base, ...stored, sam_enabled: base.sam_enabled && (stored.sam_enabled ?? true) }
   } catch {
     return base
   }
@@ -52,7 +54,7 @@ function modelError(err: unknown): ApiError {
     model: 'yolo',
     message: `Không nạp được model AI trong trình duyệt: ${message}`,
     guide: [
-      'Kiểm tra kết nối mạng: lần đầu trình duyệt phải tải khoảng 50 MB model.',
+      'Kiểm tra kết nối mạng: lần đầu trình duyệt phải tải khoảng 75 MB model.',
       'Dùng trình duyệt mới (Chrome, Edge, Firefox, Safari 16+).',
       'Tải lại trang rồi thử lại.',
     ],
@@ -65,8 +67,8 @@ async function modelInfo(): Promise<ModelInfo> {
     yolo: meta.models.waste.weights,
     yolo_extra: meta.models.general && slots.general.state !== 'error' ? meta.models.general.weights : null,
     yolo_openvocab: meta.models.openvocab && slots.openvocab.state !== 'error' ? meta.models.openvocab.weights : null,
-    sam: null,
-    sam_backend: 'none',
+    sam: meta.sam && (await settings()).sam_enabled && slots.sam.state !== 'error' ? meta.sam.weights : null,
+    sam_backend: meta.sam ? 'mobilesam-web' : 'none',
     device: 'browser',
   }
 }
@@ -127,14 +129,35 @@ const toJpeg = (canvas: HTMLCanvasElement) =>
   new Promise<Blob>((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Không mã hóa được ảnh.'))), 'image/jpeg', 0.9))
 
 let imageSeq = 0
-const newImageId = () => `web-${Date.now().toString(36)}-${(imageSeq++).toString(36)}`
+/** Ảnh gần đây theo image_id, để segment() phân đoạn lại ảnh vừa nhận diện (như image_cache của backend). */
+const recent = new Map<string, DecodedImage>()
+function remember(img: DecodedImage): string {
+  const id = `web-${Date.now().toString(36)}-${(imageSeq++).toString(36)}`
+  recent.set(id, img)
+  while (recent.size > 4) recent.delete(recent.keys().next().value!)
+  return id
+}
+
+function samError(err: unknown): ApiError {
+  if (err instanceof ApiError) return err
+  return new ApiError(503, { code: 'MODEL_NOT_READY', model: 'sam', message: `SAM không chạy được trong trình duyệt: ${(err as Error)?.message || err}` })
+}
+
+async function segment(img: DecodedImage, boxes: number[][]) {
+  if (!(await loadMeta()).sam) throw new ApiError(503, { code: 'MODEL_NOT_AVAILABLE', model: 'sam', message: NO_SAM })
+  try {
+    return await segmentBoxes(img, boxes)
+  } catch (err) {
+    throw samError(err)
+  }
+}
 
 async function analyzeStream(image: Blob, onEvent: (e: AnalyzeEvent) => void,
   opts: { save?: boolean; source?: 'upload' | 'camera'; signal?: AbortSignal } = {}): Promise<AnalyzeResult> {
   const timings: Record<string, number> = {}
   const img = await decode(image)
   throwIfAborted(opts.signal)
-  const imageId = newImageId()
+  const imageId = remember(img)
   onEvent({ type: 'stage', stage: 'upload', status: 'done', width: img.width, height: img.height, image_id: imageId })
 
   onEvent({ type: 'stage', stage: 'detect', status: 'running' })
@@ -144,7 +167,32 @@ async function analyzeStream(image: Blob, onEvent: (e: AnalyzeEvent) => void,
   throwIfAborted(opts.signal)
   onEvent({ type: 'stage', stage: 'detect', status: 'done', count: objects.length, ms: timings.detect_ms })
   onEvent({ type: 'detections', objects })
-  onEvent({ type: 'stage', stage: 'segment', status: 'skipped', reason: objects.length ? 'Bản web không có SAM.' : 'Không có vật thể để phân đoạn.' })
+  let segmented = false
+  const rt = await settings()
+  if (!objects.length) {
+    onEvent({ type: 'stage', stage: 'segment', status: 'skipped', reason: 'Không có vật thể để phân đoạn.' })
+  } else if (!rt.sam_enabled) {
+    onEvent({ type: 'stage', stage: 'segment', status: 'skipped', reason: (await loadMeta()).sam ? 'SAM đang tắt trong Cài đặt.' : NO_SAM })
+  } else {
+    onEvent({ type: 'stage', stage: 'segment', status: 'running' })
+    t0 = performance.now()
+    try {
+      const masks = await segment(img, objects.map((o) => o.bbox))
+      objects.forEach((o, i) => {
+        o.polygons = masks[i].polygons
+        o.area_ratio = masks[i].area_ratio
+        o.mask_area_px = masks[i].mask_area_px
+        o.mask_score = masks[i].score
+      })
+      timings.segment_ms = ms(t0)
+      segmented = true
+      onEvent({ type: 'stage', stage: 'segment', status: 'done', ms: timings.segment_ms })
+    } catch (err) {
+      // SAM lỗi không làm mất kết quả nhận diện: báo rõ là bỏ qua bước phân đoạn.
+      onEvent({ type: 'stage', stage: 'segment', status: 'skipped', reason: samError(err).message })
+    }
+    throwIfAborted(opts.signal)
+  }
   onEvent({ type: 'stage', stage: 'classify', status: 'done' })
 
   let historyId: number | null = null
@@ -183,7 +231,7 @@ async function analyzeStream(image: Blob, onEvent: (e: AnalyzeEvent) => void,
     height: img.height,
     objects,
     summary: summarize(objects),
-    segmented: false,
+    segmented,
     timings,
     model: info,
     message: message(objects),
@@ -194,8 +242,18 @@ async function analyzeStream(image: Blob, onEvent: (e: AnalyzeEvent) => void,
 
 async function slotStatus(key: SlotKey): Promise<ModelSlotStatus> {
   const meta = await loadMeta().catch(() => null)
-  const m = meta?.models[key]
   const slot = slots[key]
+  if (key === 'sam') {
+    const on = !!meta?.sam && (await settings()).sam_enabled
+    return {
+      state: on ? slot.state : 'disabled',
+      ready: slot.state === 'ready',
+      weights: meta?.sam ? `models/${meta.sam.encoder.file} + ${meta.sam.decoder.file}` : '',
+      weights_exists: !!meta?.sam,
+      error: slot.error ? { code: 'MODEL_NOT_READY', model: 'sam', message: slot.error } : null,
+    }
+  }
+  const m = meta?.models[key]
   return {
     state: m ? slot.state : 'disabled',
     ready: slot.state === 'ready',
@@ -217,12 +275,13 @@ export const localApi = {
       for (const key of ['waste', 'general', 'openvocab'] as SlotKey[]) {
         await loadSlot(key).catch(() => undefined) // lỗi được ghi vào slot, Cài đặt sẽ hiển thị
       }
+      if ((await settings().catch(() => null))?.sam_enabled) await loadSlot('sam').catch(() => undefined)
     })()
   },
 
   subscribe: onSlotChange,
 
-  health: async () => ({ status: 'ok', yolo_ready: slots.waste.state === 'ready', sam_ready: false, device: 'browser' }),
+  health: async () => ({ status: 'ok', yolo_ready: slots.waste.state === 'ready', sam_ready: slots.sam.state === 'ready', device: 'browser' }),
 
   async detect(image: Blob, signal?: AbortSignal): Promise<DetectResponse> {
     const img = await decode(image)
@@ -230,11 +289,16 @@ export const localApi = {
     const t0 = performance.now()
     const objects = await detect(img)
     throwIfAborted(signal)
-    return { image_id: newImageId(), width: img.width, height: img.height, objects, timings: { detect_ms: ms(t0) }, model: await modelInfo() }
+    return { image_id: remember(img), width: img.width, height: img.height, objects, timings: { detect_ms: ms(t0) }, model: await modelInfo() }
   },
 
-  async segment(_imageId: string, _boxes: number[][], _signal?: AbortSignal): Promise<SegmentResponse> {
-    throw new ApiError(503, { code: 'MODEL_NOT_AVAILABLE', model: 'sam', message: NO_SAM })
+  async segment(imageId: string, boxes: number[][], signal?: AbortSignal): Promise<SegmentResponse> {
+    const img = recent.get(imageId)
+    if (!img) throw new ApiError(404, { code: 'IMAGE_NOT_FOUND', message: 'Ảnh đã hết hạn trong bộ nhớ, hãy nhận diện lại.' })
+    const t0 = performance.now()
+    const masks = await segment(img, boxes)
+    throwIfAborted(signal)
+    return { image_id: imageId, width: img.width, height: img.height, masks, timings: { segment_ms: ms(t0) }, model: await modelInfo() }
   },
 
   analyze: (image: Blob, opts: { save?: boolean; source?: 'upload' | 'camera'; signal?: AbortSignal } = {}) =>
@@ -271,7 +335,7 @@ export const localApi = {
     const device = ortBackend === 'webgpu'
       ? gpuSlots ? 'GPU · WebGPU' : `WebGPU sẵn sàng · CPU ${threads} luồng dự phòng`
       : ortBackend === 'wasm' ? `CPU · WebAssembly ${threads} luồng` : accelPref() === 'auto' ? 'Tự chọn GPU/CPU khi nạp model' : `CPU · WebAssembly ${threads} luồng`
-    const sizeMb = Object.values(meta.models).reduce((a, m) => a + (m?.size ?? 0), 0) / 1e6
+    const sizeMb = (Object.values(meta.models).reduce((a, m) => a + (m?.size ?? 0), 0) + (meta.sam ? meta.sam.encoder.size + meta.sam.decoder.size : 0)) / 1e6
     return {
       mode: 'browser',
       browser: { threads, isolated: !!globalThis.crossOriginIsolated, download_mb: Math.round(sizeMb * 10) / 10, accel: accelPref(), backend: ortBackend },
@@ -289,14 +353,14 @@ export const localApi = {
         yolo: await slotStatus('waste'),
         yolo_extra: await slotStatus('general'),
         yolo_openvocab: await slotStatus('openvocab'),
-        sam: { state: 'disabled', ready: false, weights: '', weights_exists: false, error: null },
+        sam: await slotStatus('sam'),
       },
       runtime: await settings(),
       config: {
         max_upload_mb: MAX_UPLOAD_MB,
         allowed_extensions: ['jpg', 'jpeg', 'png', 'webp'],
         max_image_side: MAX_IMAGE_SIDE,
-        sam_backend: 'none',
+        sam_backend: meta.sam ? 'mobilesam-web' : 'none',
         half_precision: false,
         device_preference: 'browser',
         save_history: true,
@@ -306,12 +370,13 @@ export const localApi = {
   },
 
   async updateSettings(patch: Partial<RuntimeSettings>): Promise<RuntimeSettings> {
-    const next = { ...(await settings()), ...patch, sam_enabled: false }
+    const next = { ...(await settings()), ...patch }
+    next.sam_enabled = !!(await loadMeta()).sam && next.sam_enabled
     next.yolo_conf = Math.min(0.95, Math.max(0.05, next.yolo_conf))
     next.yolo_iou = Math.min(0.9, Math.max(0.1, next.yolo_iou))
     next.yolo_max_det = Math.min(300, Math.max(1, Math.round(next.yolo_max_det)))
-    const { yolo_conf, yolo_iou, yolo_max_det } = next
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ yolo_conf, yolo_iou, yolo_max_det }))
+    const { yolo_conf, yolo_iou, yolo_max_det, sam_enabled } = next
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ yolo_conf, yolo_iou, yolo_max_det, sam_enabled }))
     return next
   },
 

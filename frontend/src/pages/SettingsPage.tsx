@@ -144,7 +144,7 @@ export default function SettingsPage() {
               <p className="mt-1 text-xs text-slate-600">Chrome/Edge mới trên máy có card đồ họa chạy nhanh hơn nhiều. Nếu kết quả lạ hoặc trình duyệt lỗi, tắt để chỉ dùng CPU. Đổi xong trang sẽ tải lại.</p>
             </div>
             <p className="mt-3 text-sm leading-relaxed text-slate-600">
-              Bản web không cần máy chủ nên chạy 24/7. Phần phân đoạn SAM chỉ có khi chạy backend trên máy tính (xem README).
+              Bản web không cần máy chủ nên chạy 24/7. Phân đoạn dùng MobileSAM (nhẹ hơn SAM 2.1 của backend, mask hơi kém chi tiết hơn).
             </p>
           </section>
           ) : (
@@ -182,7 +182,9 @@ export default function SettingsPage() {
             {status.models.yolo_openvocab && status.models.yolo_openvocab.state !== 'disabled' && (
               <ModelCard title="YOLOE · từ vựng mở" subtitle="Pin, bóng đèn, dây điện, sạc, kim tiêm, bình xịt… nhận diện theo tên, không cần huấn luyện" slot={status.models.yolo_openvocab} />
             )}
-            {!BROWSER && <ModelCard title="SAM · Segment Anything" subtitle="Phân đoạn từng vật thể từ box của YOLO" slot={status.models.sam} />}
+            {(!BROWSER || status.models.sam.weights_exists) && (
+              <ModelCard title={BROWSER ? 'SAM · MobileSAM' : 'SAM · Segment Anything'} subtitle="Phân đoạn từng vật thể từ box của YOLO" slot={status.models.sam} />
+            )}
           </div>
 
           {form && (
@@ -216,10 +218,13 @@ export default function SettingsPage() {
                   <input type="number" min={1} max={300} className="input" value={form.yolo_max_det} onChange={(e) => setForm({ ...form, yolo_max_det: Math.max(1, Math.min(300, Number(e.target.value) || 1)) })} />
                 </label>
               </div>
-              {!BROWSER && (
+              {(!BROWSER || status?.models.sam.weights_exists) && (
               <div>
                 <Toggle checked={form.sam_enabled} onChange={(v) => setForm({ ...form, sam_enabled: v })} label="Bật phân đoạn SAM" />
-                <p className="mt-1 text-xs text-slate-600">Tắt SAM nếu máy yếu: chỉ còn bounding box, không có mask và diện tích.</p>
+                <p className="mt-1 text-xs text-slate-600">
+                  Tắt SAM nếu máy yếu: chỉ còn bounding box, không có mask và diện tích.
+                  {BROWSER && ' Bản web dùng MobileSAM (tải thêm khoảng 25 MB lần đầu).'}
+                </p>
               </div>
               )}
               <div className="flex flex-wrap gap-2">

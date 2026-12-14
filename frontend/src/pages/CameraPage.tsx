@@ -50,7 +50,7 @@ export default function CameraPage() {
 
   const [targetFps, setTargetFps] = useState(6)
   const [sendSide, setSendSide] = useState(640)
-  const [samOn, setSamOn] = useState(api.mode !== 'browser')
+  const [samOn, setSamOn] = useState(true)
   const [showBoxes, setShowBoxes] = useState(true)
   const [showMasks, setShowMasks] = useState(true)
   const [capturing, setCapturing] = useState(false)
@@ -265,18 +265,17 @@ export default function CameraPage() {
                 <option value={960}>960 px – chi tiết (GPU)</option>
               </select>
             </label>
-            {api.mode === 'browser' ? (
+            {api.mode === 'browser' && (
               <p className="text-xs leading-relaxed text-slate-600">
-                AI chạy ngay trên thiết bị của bạn (không gửi ảnh đi đâu). Khung hình được xử lý tuần tự nên video không bị trễ dồn; máy yếu nên chọn 480 px.
+                AI chạy ngay trên thiết bị của bạn (không gửi ảnh đi đâu); máy yếu nên chọn 480 px.
               </p>
-            ) : (
+            )}
             <div>
               <Toggle checked={samOn} onChange={setSamOn} label="SAM phân đoạn vật thể được chọn" />
               <p className="mt-1 text-xs leading-relaxed text-slate-600">
                 SAM chỉ chạy cho vật thể bạn chọn trên video thay vì mọi vật thể. Khung hình được gửi tuần tự: khung mới chỉ gửi khi khung trước đã có kết quả, nên video không bị trễ dồn.
               </p>
             </div>
-            )}
           </div>
 
           <div className="card p-5">

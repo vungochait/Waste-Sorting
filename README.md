@@ -10,7 +10,7 @@ EcoAI là ứng dụng web nhận diện và phân loại rác từ ảnh hoặc
 - Kết quả được lưu vào lịch sử (SQLite/PostgreSQL) và tổng hợp thành dashboard thống kê.
 - Có hai chế độ chạy AI:
   - **Backend** (FastAPI): đủ YOLO và SAM.
-  - **Trong trình duyệt** (onnxruntime-web): ba model YOLO chạy ngay trên máy người dùng, lịch sử lưu trong IndexedDB, không có SAM. Chế độ này không cần máy chủ, nên site Netlify **https://waste-sorting-hgcl.netlify.app** chạy 24/7 miễn phí (mục 6).
+  - **Trong trình duyệt** (onnxruntime-web): ba model YOLO chạy ngay trên máy người dùng, phân đoạn bằng MobileSAM, lịch sử lưu trong IndexedDB. Chế độ này không cần máy chủ, nên site Netlify **https://waste-sorting-hgcl.netlify.app** chạy 24/7 miễn phí (mục 6).
 
 > **Không có kết quả giả.** Khi thiếu model weights, API trả về lỗi `MODEL_WEIGHTS_MISSING` (HTTP 503) kèm hướng dẫn. Giao diện hiển thị thông báo này thay vì kết quả.
 
@@ -288,17 +288,19 @@ Vercel, Cloudflare Pages, GitHub Pages cũng làm tương tự: build trong `fro
 
 Hugging Face hiện yêu cầu gói PRO cho Docker Space, nên site Netlify **https://waste-sorting-hgcl.netlify.app** không dùng backend. `netlify.toml` đặt `VITE_AI_MODE=browser`, nên mọi việc diễn ra ngay trong trình duyệt của người dùng:
 
-- **Nhận diện:** chạy ba model ONNX trong `frontend/public/models/` bằng onnxruntime-web (WebAssembly, đa luồng nhờ header COOP/COEP), dùng cùng logic gộp kết quả với backend (`frontend/src/services/local/engine.ts`).
+- **Nhận diện:** chạy ba model ONNX trong `frontend/public/models/` bằng onnxruntime-web, dùng cùng logic gộp kết quả với backend (`frontend/src/services/local/engine.ts`).
+- **GPU hoặc CPU:** nếu trình duyệt có WebGPU (Chrome/Edge mới) thì chạy trên card đồ họa, không thì chạy WebAssembly đa luồng (nhờ header COOP/COEP). Model nào WebGPU lỗi sẽ tự chuyển về CPU; trang Cài đặt có công tắc ép dùng CPU.
+- **Phân đoạn:** MobileSAM (`frontend/src/services/local/sam.ts`) cho mask, polygon và diện tích như backend. Mask kém chi tiết hơn SAM 2.1 của backend một chút. Tắt được trong Cài đặt.
 - **Lưu trữ:** lịch sử, thống kê và cài đặt nằm trong IndexedDB / localStorage của từng trình duyệt.
-- **Không có SAM:** ảnh chỉ có khung, nhãn và nhóm rác, không có mask.
-- **Tải lần đầu:** khoảng 49 MB model (fp16) và 15 MB WebAssembly, trình duyệt lưu lại cho lần sau.
-- **Tốc độ:** khoảng 1,1 giây mỗi ảnh cho cả ba model (Ryzen 7 8745H, 4 luồng). Điện thoại chậm hơn.
+- **Tải lần đầu:** khoảng 75 MB model (fp16, gồm 25 MB MobileSAM) và 15–29 MB WebAssembly, trình duyệt lưu lại cho lần sau.
+- **Tốc độ** (Ryzen 7 8745H, ảnh 810×1080, 4 người): ba model YOLO khoảng 0,3 giây trên GPU Radeon 780M (1,1 giây trên CPU 4 luồng), SAM thêm khoảng 0,5 giây. Điện thoại chậm hơn.
 
 Sau khi train lại hoặc đổi model, tạo lại file cho web rồi commit thư mục `frontend/public/models/`:
 
 ```powershell
 cd backend
-.venv\Scripts\python.exe scripts/export_web.py   # xuất waste/general/openvocab.onnx + meta.json
+.venv\Scripts\python.exe scripts/export_web.py       # xuất waste/general/openvocab.onnx + meta.json
+.venv\Scripts\python.exe scripts/export_web_sam.py   # xuất MobileSAM (sam_encoder/decoder.onnx), chỉ cần chạy một lần
 ```
 
 `meta.json` chứa tên lớp, cùng nhóm rác và hướng dẫn xử lý của từng lớp, lấy theo `class_map.yaml`. Vì vậy sửa `class_map.yaml` cũng phải chạy lại script. Chế độ được chọn bằng `VITE_AI_MODE`:
