@@ -182,6 +182,11 @@ def test_merge_detections_prefers_specialist():
     found = [obj("battery", "hazardous", 0.4, [1, 1, 50, 50]), obj("power bank", "hazardous", 0.5, [100, 0, 150, 88])]
     merged = merge_detections([metal, phone], found, protect=frozenset({"general"}))
     assert sorted(o["label"] for o in merged) == ["battery", "cell phone"]
+    # min_ratio: "battery" 0.4 < 0.8 x "metal" 0.7 -> giữ "metal"; YOLOE đủ tự tin (0.6 >= 0.56) -> thay
+    merged = merge_detections([dict(metal)], [found[0]], min_ratio=0.8)
+    assert [o["label"] for o in merged] == ["metal"]
+    merged = merge_detections([dict(metal)], [{**found[0], "confidence": 0.6}], min_ratio=0.8)
+    assert [o["label"] for o in merged] == ["battery"]
     # lon bị COCO gọi nhầm là người với độ tin cậy thấp hơn -> giữ "metal"
     can = obj("metal", "recyclable", 0.78, [65, 0, 337, 284])
     assert [o["label"] for o in merge_detections([can], [obj("person", "person", 0.77, [17, 2, 333, 381])])] == ["metal"]

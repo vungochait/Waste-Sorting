@@ -1529,6 +1529,7 @@
   "yolo_conf": 0.35,
   "yolo_iou": 0.45,
   "yolo_max_det": 50,
-  "openvocab_conf": 0.25
+  "openvocab_conf": 0.25,
+  "openvocab_min_ratio": 0.8
  }
 }

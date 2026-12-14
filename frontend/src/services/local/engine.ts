@@ -33,7 +33,7 @@ export interface ModelMeta {
 export interface WebMeta {
   categories: import('../types').Category[]
   models: { waste: ModelMeta; general?: ModelMeta; openvocab?: ModelMeta }
-  defaults: { yolo_conf: number; yolo_iou: number; yolo_max_det: number; openvocab_conf: number }
+  defaults: { yolo_conf: number; yolo_iou: number; yolo_max_det: number; openvocab_conf: number; openvocab_min_ratio?: number }
 }
 
 export type SlotKey = keyof WebMeta['models']
@@ -288,7 +288,7 @@ const EXTRA_PRIORITY = new Set(['person', 'ewaste', 'hazardous'])
 
 /** Bản TypeScript của merge_detections trong backend/app/services/pipeline.py (giữ đúng thứ tự luật). */
 export function mergeDetections(primary: DetectedObject[], extra: DetectedObject[], blockers: number[][] = [],
-  iouThr = 0.5, protect: Set<string> = new Set()): DetectedObject[] {
+  iouThr = 0.5, protect: Set<string> = new Set(), minRatio = 0): DetectedObject[] {
   let kept = primary.filter((p) => !blockers.some((b) => iou(p.bbox, b) >= iouThr))
   const added: DetectedObject[] = []
   for (const e of extra) {
@@ -297,6 +297,8 @@ export function mergeDetections(primary: DetectedObject[], extra: DetectedObject
     else if (overlap.some((p) => p.source && protect.has(p.source))) continue
     else if (e.category === 'person' && overlap.some((p) => p.confidence > e.confidence)) continue
     else if (EXTRA_PRIORITY.has(e.category)) {
+      // Chỉ thay khi đủ tự tin so với box đang có (min_ratio của backend).
+      if (e.confidence < minRatio * Math.max(...overlap.map((p) => p.confidence))) continue
       kept = kept.filter((p) => !overlap.includes(p))
       added.push(e)
     }
@@ -326,7 +328,7 @@ export async function detectObjects(img: DecodedImage, opts: DetectOptions, open
   if (meta.models.openvocab) {
     try {
       const { meta: m, dets } = await runModel('openvocab', img, { ...opts, conf: openvocabConf })
-      objects = mergeDetections(objects, toObjects(dets, m, 'openvocab'), [], 0.5, new Set(['general']))
+      objects = mergeDetections(objects, toObjects(dets, m, 'openvocab'), [], 0.5, new Set(['general']), meta.defaults.openvocab_min_ratio ?? 0.8)
     } catch (err) {
       console.warn('[EcoAI] Bỏ qua YOLOE:', err)
     }

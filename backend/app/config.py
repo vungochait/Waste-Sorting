@@ -60,6 +60,9 @@ class Settings(BaseSettings):
     yolo_openvocab_weights: str = "ai/weights/yolo/yoloe-ecoai.pt"
     # YOLOE thường cho độ tin cậy thấp hơn YOLO thường nên dùng ngưỡng riêng.
     yolo_openvocab_conf: float = 0.25
+    # YOLOE chỉ thay nhãn của model rác khi tự tin >= tỉ lệ này x độ tin cậy của box bị thay
+    # (đo bằng scripts/eval_pipeline.py: 0.8 giảm một nửa nhận nhầm, không mất pin/bóng đèn thật).
+    yolo_openvocab_min_ratio: float = 0.8
 
     @property
     def yolo_extra_class_list(self) -> list[str]:

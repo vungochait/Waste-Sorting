@@ -46,7 +46,7 @@ def _iou(a: list[float], b: list[float]) -> float:
 
 def merge_detections(primary: list[dict[str, Any]], extra: list[dict[str, Any]],
                      blockers: Optional[list[list[float]]] = None, iou_thr: float = 0.5,
-                     protect: frozenset[str] = frozenset()) -> list[dict[str, Any]]:
+                     protect: frozenset[str] = frozenset(), min_ratio: float = 0.0) -> list[dict[str, Any]]:
     """Gộp kết quả model rác (primary) và model phụ (extra).
 
     Khi hai box trùng nhau (IoU >= iou_thr): nếu model phụ nói đó là người / đồ điện tử / đồ nguy hại thì
@@ -55,6 +55,8 @@ def merge_detections(primary: list[dict[str, Any]], extra: list[dict[str, Any]],
     ảnh rác chụp cận nên hay gọi nhầm cả chiếc xe là "paper"; box rác trùng blocker sẽ bị bỏ.
     protect: nguồn (source) không bị thay thế. Dùng khi gộp YOLOE: nhãn COCO của người, điện thoại... chính
     xác hơn nhãn đoán theo tên của YOLOE.
+    min_ratio: model phụ chỉ được thay box đang có khi độ tin cậy >= min_ratio x độ tin cậy cao nhất của các
+    box bị thay (0 = luôn thay). Dùng cho YOLOE: tránh "chai nhựa 0.60" bị thay bằng "bình xịt 0.35".
     """
     kept = [p for p in primary if not any(_iou(p["bbox"], b) >= iou_thr for b in blockers or [])]
     added: list[dict[str, Any]] = []
@@ -69,6 +71,8 @@ def merge_detections(primary: list[dict[str, Any]], extra: list[dict[str, Any]],
             # chỉ tin là người khi chắc chắn hơn model rác.
             continue
         elif e["category"] in EXTRA_PRIORITY:
+            if e["confidence"] < min_ratio * max(p["confidence"] for p in overlap):
+                continue
             drop = {id(p) for p in overlap}
             kept = [p for p in kept if id(p) not in drop]
             added.append(e)
@@ -120,7 +124,8 @@ def detect_objects(image: np.ndarray) -> tuple[list[dict[str, Any]], float]:
     if openvocab is not None:
         ov_kw = {**kw, "conf": get_settings().yolo_openvocab_conf}
         found = _to_objects(openvocab.detect(image, **ov_kw), "openvocab")
-        objects = merge_detections(objects, found, protect=frozenset({"general"}))
+        objects = merge_detections(objects, found, protect=frozenset({"general"}),
+                                   min_ratio=get_settings().yolo_openvocab_min_ratio)
     return objects, _ms(t0)
 
 

@@ -148,7 +148,7 @@ def main() -> int:
         "categories": CATEGORIES + NON_WASTE_CATEGORIES,
         "models": models,
         "defaults": {"yolo_conf": rt.yolo_conf, "yolo_iou": rt.yolo_iou, "yolo_max_det": rt.yolo_max_det,
-                     "openvocab_conf": s.yolo_openvocab_conf},
+                     "openvocab_conf": s.yolo_openvocab_conf, "openvocab_min_ratio": s.yolo_openvocab_min_ratio},
     }
     (out / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
     total = sum(m["size"] for m in models.values()) / 1e6
