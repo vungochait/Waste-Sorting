@@ -2,7 +2,7 @@
 thành một dataset YOLO 11 lớp để huấn luyện bằng ai/yolo/train.py.
 
     python ai/yolo/prepare_combined_dataset.py --garbage D:/datasets/garbage-cls3/yolo \
-        --mrs D:/datasets/mrs-trash/zips --out D:/datasets/ecoai-combined
+        --mrs D:/datasets/mrs-trash/zips --taco D:/datasets/taco/raw --out D:/datasets/ecoai-combined
 
 MRS Trash (Apache-2.0): https://www.modelscope.cn/datasets/YizheDev/trash_detection (images1..8.zip +
 label.zip; tải nhanh hơn nhiều so với bản chia sẵn trên Hugging Face alexNova/MRS-Trash-Detection, vốn
@@ -34,6 +34,80 @@ MRS_TO_NAME = {
 MRS_NAMES = ["Not Recyclable", "Food waste", "Glass", "Textile", "Metal", "Wooden", "Leather", "Plastic",
              "Ceramic", "Paper"]
 IMG_EXT = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
+
+# TACO (rác ngoài đường, CC BY 4.0, http://tacodataset.org): 60 loại chi tiết -> 11 lớp vật liệu của EcoAI.
+# Vật khó tái chế dù làm từ nhựa/giấy (đầu lọc thuốc, xốp, bao snack, khăn giấy, vỉ thuốc) -> trash.
+# Pin chỉ có 2 mẫu nên bỏ qua (None): vùng đó không được gán nhãn thay vì gán sai.
+TACO_TO_NAME = {
+    "Aluminium foil": "metal", "Battery": None, "Aluminium blister pack": "trash", "Carded blister pack": "trash",
+    "Other plastic bottle": "plastic", "Clear plastic bottle": "plastic", "Glass bottle": "glass",
+    "Plastic bottle cap": "plastic", "Metal bottle cap": "metal", "Broken glass": "glass", "Food Can": "metal",
+    "Aerosol": "metal", "Drink can": "metal", "Toilet tube": "cardboard", "Other carton": "cardboard",
+    "Egg carton": "cardboard", "Drink carton": "cardboard", "Corrugated carton": "cardboard",
+    "Meal carton": "cardboard", "Pizza box": "cardboard", "Paper cup": "paper", "Disposable plastic cup": "plastic",
+    "Foam cup": "trash", "Glass cup": "glass", "Other plastic cup": "plastic", "Food waste": "biodegradable",
+    "Glass jar": "glass", "Plastic lid": "plastic", "Metal lid": "metal", "Other plastic": "plastic",
+    "Magazine paper": "paper", "Tissues": "trash", "Wrapping paper": "paper", "Normal paper": "paper",
+    "Paper bag": "paper", "Plastified paper bag": "paper", "Plastic film": "plastic", "Six pack rings": "plastic",
+    "Garbage bag": "plastic", "Other plastic wrapper": "plastic", "Single-use carrier bag": "plastic",
+    "Polypropylene bag": "plastic", "Crisp packet": "trash", "Spread tub": "plastic", "Tupperware": "plastic",
+    "Disposable food container": "plastic", "Foam food container": "trash", "Other plastic container": "plastic",
+    "Plastic glooves": "plastic", "Plastic utensils": "plastic", "Pop tab": "metal", "Rope & strings": "textile",
+    "Scrap metal": "metal", "Shoe": "trash", "Squeezable tube": "plastic", "Plastic straw": "plastic",
+    "Paper straw": "paper", "Styrofoam piece": "trash", "Unlabeled litter": "trash", "Cigarette": "trash",
+}
+
+
+def taco_to_yolo(taco: Path, out: Path, val_fraction: float = 0.15, seed: int = 42, max_side: int = 1280) -> Counter:
+    """TACO (annotations.json kiểu COCO) -> images/labels {train,val} trong out. Ảnh gốc rất lớn (tới 6000 px)
+    nên được thu nhỏ về max_side để train nhanh hơn; box tính theo tỉ lệ nên không đổi."""
+    import json
+
+    from PIL import Image, ImageOps
+
+    ann_path = next(taco.rglob("annotations.json"))
+    data = json.loads(ann_path.read_text(encoding="utf-8"))
+    cats = {c["id"]: c["name"] for c in data["categories"]}
+    unknown = sorted({n for n in cats.values() if n not in TACO_TO_NAME})
+    if unknown:
+        raise ValueError(f"Lớp TACO chưa có trong TACO_TO_NAME: {unknown}")
+    by_image: dict[int, list] = {}
+    for a in data["annotations"]:
+        by_image.setdefault(a["image_id"], []).append(a)
+    images = sorted(data["images"], key=lambda i: i["id"])
+    random.Random(seed).shuffle(images)
+    n_val = round(len(images) * val_fraction)
+    counts: Counter = Counter()
+    for i, im in enumerate(images):
+        split = "val" if i < n_val else "train"
+        (out / "images" / split).mkdir(parents=True, exist_ok=True)
+        (out / "labels" / split).mkdir(parents=True, exist_ok=True)
+        stem = "taco_" + Path(im["file_name"]).with_suffix("").as_posix().replace("/", "_")
+        src = ann_path.parent / im["file_name"]
+        with Image.open(src) as pil:
+            # Box của TACO theo kích thước ghi trong JSON (ảnh chưa xoay EXIF). Nếu xoay EXIF làm đảo chiều
+            # so với JSON thì giữ nguyên ảnh gốc để box khớp.
+            rotated = ImageOps.exif_transpose(pil)
+            img = rotated if rotated.size == (im["width"], im["height"]) else pil
+            img = img.convert("RGB")
+            scale = min(1.0, max_side / max(img.size))
+            if scale < 1:
+                img = img.resize((round(img.width * scale), round(img.height * scale)), Image.LANCZOS)
+            img.save(out / "images" / split / f"{stem}.jpg", quality=92)
+        lines = []
+        for a in by_image.get(im["id"], []):
+            name = TACO_TO_NAME[cats[a["category_id"]]]
+            if name is None:
+                continue
+            x, y, w, h = a["bbox"]
+            W, H = im["width"], im["height"]
+            if w <= 1 or h <= 1:
+                continue
+            lines.append(f"{NAMES.index(name)} {(x + w / 2) / W:.6f} {(y + h / 2) / H:.6f} {w / W:.6f} {h / H:.6f}")
+            counts[f"{split}:{name}"] += 1
+        (out / "labels" / split / f"{stem}.txt").write_text("\n".join(lines), encoding="utf-8")
+        counts[f"{split}:_images"] += 1
+    return counts
 
 
 def link_or_copy(src: Path, dst: Path) -> None:
@@ -118,6 +192,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--garbage", required=True, help="Dataset YOLO 6 lớp từ prepare_garbage_dataset.py")
     ap.add_argument("--mrs", required=True, help="Thư mục chứa zip MRS (ModelScope) hoặc bản YOLO có images/ labels/")
+    ap.add_argument("--taco", help="Thư mục TACO có annotations.json + ảnh (bản COCO_format, tùy chọn)")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
     out = Path(args.out)
@@ -135,6 +210,9 @@ def main() -> int:
         mrs = mrs_from_zips(mrs)
     total += add_source(mrs, MRS_NAMES, MRS_TO_NAME, "mrs", out,
                         {"train": "train", "val": "val", "test": "train"})
+    if args.taco:
+        print("TACO ...")
+        total += taco_to_yolo(Path(args.taco), out)
     for split in ("train", "val"):
         print(f"{split}: {total[f'{split}:_images']} ảnh | " +
               ", ".join(f"{n}={total[f'{split}:{n}']}" for n in NAMES))

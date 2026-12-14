@@ -20,7 +20,7 @@ import type {
   SystemStatus,
 } from '../types'
 import { isWaste } from '../categories'
-import { type DecodedImage, MAX_IMAGE_SIDE, type SlotKey, decodeImage, detectObjects, loadMeta, loadSlot, onSlotChange, resetSlots, slots } from './engine'
+import { type AccelPref, type DecodedImage, MAX_IMAGE_SIDE, type SlotKey, accelPref, decodeImage, detectObjects, loadMeta, loadSlot, onSlotChange, ortBackend, resetSlots, setAccelPref, slots } from './engine'
 import * as store from './store'
 
 const SETTINGS_KEY = 'ecoai.settings'
@@ -267,15 +267,19 @@ export const localApi = {
       throw new ApiError(503, { code: 'MODEL_WEIGHTS_MISSING', model: 'yolo', message: (err as Error).message })
     })
     const threads = globalThis.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1
+    const gpuSlots = Object.values(slots).filter((s) => s.ep === 'webgpu').length
+    const device = ortBackend === 'webgpu'
+      ? gpuSlots ? 'GPU · WebGPU' : `WebGPU sẵn sàng · CPU ${threads} luồng dự phòng`
+      : ortBackend === 'wasm' ? `CPU · WebAssembly ${threads} luồng` : accelPref() === 'auto' ? 'Tự chọn GPU/CPU khi nạp model' : `CPU · WebAssembly ${threads} luồng`
     const sizeMb = Object.values(meta.models).reduce((a, m) => a + (m?.size ?? 0), 0) / 1e6
     return {
       mode: 'browser',
-      browser: { threads, isolated: !!globalThis.crossOriginIsolated, download_mb: Math.round(sizeMb * 10) / 10 },
+      browser: { threads, isolated: !!globalThis.crossOriginIsolated, download_mb: Math.round(sizeMb * 10) / 10, accel: accelPref(), backend: ortBackend },
       app: { name: 'EcoAI – Smart Waste Classification', version: '1.0.0' },
       models: {
         device: {
           preference: 'browser',
-          device: `WebAssembly · ${threads} luồng`,
+          device,
           torch_installed: false,
           torch_version: null,
           cuda_available: false,
@@ -314,6 +318,12 @@ export const localApi = {
   async resetSettings(): Promise<RuntimeSettings> {
     localStorage.removeItem(SETTINGS_KEY)
     return settings()
+  },
+
+  /** Đổi chế độ tăng tốc (GPU tự động / chỉ CPU); cần tải lại trang để nạp đúng bản onnxruntime. */
+  setAccel(pref: AccelPref) {
+    setAccelPref(pref)
+    window.location.reload()
   },
 
   async reloadModels() {

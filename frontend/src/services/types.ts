@@ -166,7 +166,7 @@ export interface RuntimeSettings {
 export interface SystemStatus {
   /** browser: AI chạy trong trình duyệt (không có backend); server: backend FastAPI */
   mode?: 'browser' | 'server'
-  browser?: { threads: number; isolated: boolean; download_mb: number }
+  browser?: { threads: number; isolated: boolean; download_mb: number; accel: 'auto' | 'cpu'; backend: 'webgpu' | 'wasm' | null }
   app: { name: string; version: string }
   models: {
     device: {

@@ -94,6 +94,7 @@ const fileForm = (file: Blob, name = 'image.jpg', extra: Record<string, string> 
 const serverApi = {
   mode: 'server' as const,
   warmup: (): void => undefined,
+  setAccel: (_pref: 'auto' | 'cpu'): void => undefined,
   subscribe: (_fn: () => void): (() => void) => () => undefined,
 
   health: () => request<{ status: string; yolo_ready: boolean; sam_ready: boolean; device: string }>('/api/health'),

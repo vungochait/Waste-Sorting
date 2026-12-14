@@ -61,10 +61,32 @@ export const MAX_IMAGE_SIDE = 1920
 let ortPromise: Promise<Ort> | null = null
 let metaPromise: Promise<WebMeta> | null = null
 
-export const slots: Record<SlotKey, { state: SlotState; error: string | null; session: Session | null; promise: Promise<Session> | null }> = {
-  waste: { state: 'not_loaded', error: null, session: null, promise: null },
-  general: { state: 'not_loaded', error: null, session: null, promise: null },
-  openvocab: { state: 'not_loaded', error: null, session: null, promise: null },
+/**
+ * Tăng tốc: "auto" dùng GPU qua WebGPU nếu trình duyệt có (Chrome/Edge mới), không thì CPU (WebAssembly).
+ * "cpu" ép chạy WebAssembly. Đổi lựa chọn cần tải lại trang (mỗi bản onnxruntime-web chỉ nạp một lần).
+ */
+export type AccelPref = 'auto' | 'cpu'
+export type Backend = 'webgpu' | 'wasm'
+const ACCEL_KEY = 'ecoai.accel'
+export const accelPref = (): AccelPref => (localStorage.getItem(ACCEL_KEY) === 'cpu' ? 'cpu' : 'auto')
+export const setAccelPref = (p: AccelPref) => localStorage.setItem(ACCEL_KEY, p)
+/** Bản onnxruntime đang dùng; null khi chưa nạp. */
+export let ortBackend: Backend | null = null
+
+async function webgpuAvailable(): Promise<boolean> {
+  const gpu = (navigator as Navigator & { gpu?: { requestAdapter(): Promise<unknown> } }).gpu
+  if (!gpu) return false
+  try {
+    return !!(await gpu.requestAdapter())
+  } catch {
+    return false
+  }
+}
+
+export const slots: Record<SlotKey, { state: SlotState; error: string | null; session: Session | null; promise: Promise<Session> | null; ep: Backend | null }> = {
+  waste: { state: 'not_loaded', error: null, session: null, promise: null, ep: null },
+  general: { state: 'not_loaded', error: null, session: null, promise: null, ep: null },
+  openvocab: { state: 'not_loaded', error: null, session: null, promise: null, ep: null },
 }
 
 const listeners = new Set<() => void>()
@@ -87,9 +109,17 @@ export function loadMeta(): Promise<WebMeta> {
 
 async function loadOrt(): Promise<Ort> {
   ortPromise ??= (async () => {
-    const ort = await import('onnxruntime-web/wasm')
-    const wasm = (await import('onnxruntime-web/ort-wasm-simd-threaded.wasm?url')).default
-    ort.env.wasm.wasmPaths = { wasm }
+    let ort: Ort
+    if (accelPref() === 'auto' && (await webgpuAvailable())) {
+      // Bản WebGPU (wasm "asyncify") chạy được cả "webgpu" lẫn "wasm", nên vẫn lùi về CPU được nếu GPU lỗi.
+      ort = (await import('onnxruntime-web/webgpu')) as unknown as Ort
+      ort.env.wasm.wasmPaths = { wasm: (await import('onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm?url')).default }
+      ortBackend = 'webgpu'
+    } else {
+      ort = await import('onnxruntime-web/wasm')
+      ort.env.wasm.wasmPaths = { wasm: (await import('onnxruntime-web/ort-wasm-simd-threaded.wasm?url')).default }
+      ortBackend = 'wasm'
+    }
     // Đa luồng cần trang được "cross-origin isolated" (header COOP/COEP trong netlify.toml).
     ort.env.wasm.numThreads = globalThis.crossOriginIsolated ? Math.min(4, navigator.hardwareConcurrency || 1) : 1
     return ort
@@ -113,10 +143,21 @@ export function loadSlot(key: SlotKey): Promise<Session> {
         emit()
         throw new Error(`Bản web không có model ${key}.`)
       }
-      const session = await ort.InferenceSession.create(`${MODELS_BASE}${m.file}?v=${m.hash}`, {
-        executionProviders: ['wasm'],
-        graphOptimizationLevel: 'all',
-      })
+      const url = `${MODELS_BASE}${m.file}?v=${m.hash}`
+      let session: Session
+      if (ortBackend === 'webgpu') {
+        try {
+          session = await ort.InferenceSession.create(url, { executionProviders: ['webgpu'], graphOptimizationLevel: 'all' })
+          slot.ep = 'webgpu'
+        } catch (err) {
+          console.warn(`[EcoAI] WebGPU không chạy được ${m.file}, chuyển sang CPU:`, err)
+          session = await ort.InferenceSession.create(url, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' })
+          slot.ep = 'wasm'
+        }
+      } else {
+        session = await ort.InferenceSession.create(url, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' })
+        slot.ep = 'wasm'
+      }
       slot.session = session
       slot.state = 'ready'
       emit()
@@ -137,7 +178,7 @@ export function loadSlot(key: SlotKey): Promise<Session> {
 export function resetSlots() {
   for (const slot of Object.values(slots)) {
     slot.session?.release().catch(() => undefined)
-    Object.assign(slot, { state: 'not_loaded', error: null, session: null, promise: null })
+    Object.assign(slot, { state: 'not_loaded', error: null, session: null, promise: null, ep: null })
   }
   metaPromise = null
   emit()
@@ -280,7 +321,7 @@ export function toObjects(dets: RawDetection[], m: ModelMeta, source: NonNullabl
 
 // Kiểm tra độ khớp với bản Python: mở trang với ?ecoai-debug rồi gọi window.__ecoai.runModel(...)
 if (typeof window !== 'undefined' && window.location.search.includes('ecoai-debug')) {
-  ;(window as unknown as Record<string, unknown>).__ecoai = { runModel, decodeImage, loadMeta }
+  ;(window as unknown as Record<string, unknown>).__ecoai = { runModel, decodeImage, loadMeta, slots, backend: () => ortBackend }
 }
 
 /** Nhóm mà model phụ biết rõ hơn model rác. */

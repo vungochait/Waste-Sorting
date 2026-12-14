@@ -134,11 +134,15 @@ export default function SettingsPage() {
             <h2 className="flex items-center gap-2 text-lg font-semibold"><Globe size={20} aria-hidden="true" /> Chạy trong trình duyệt</h2>
             <dl className="mt-2">
               <Row label="Công nghệ">ONNX Runtime Web · {dev?.device}</Row>
-              <Row label="Đa luồng">{status.browser?.isolated ? 'bật' : 'tắt (trình duyệt không hỗ trợ)'}</Row>
+              <Row label="Đa luồng CPU">{status.browser?.isolated ? 'bật' : 'tắt (trình duyệt không hỗ trợ)'}</Row>
               <Row label="Dung lượng model">{status.browser?.download_mb} MB (tải một lần, trình duyệt lưu lại)</Row>
               <Row label="Lịch sử">IndexedDB trên máy này</Row>
               <Row label="Cạnh ảnh tối đa">{status.config.max_image_side} px</Row>
             </dl>
+            <div className="mt-3">
+              <Toggle checked={status.browser?.accel !== 'cpu'} onChange={(v) => api.setAccel(v ? 'auto' : 'cpu')} label="Tăng tốc bằng GPU (WebGPU) khi có" />
+              <p className="mt-1 text-xs text-slate-600">Chrome/Edge mới trên máy có card đồ họa chạy nhanh hơn nhiều. Nếu kết quả lạ hoặc trình duyệt lỗi, tắt để chỉ dùng CPU. Đổi xong trang sẽ tải lại.</p>
+            </div>
             <p className="mt-3 text-sm leading-relaxed text-slate-600">
               Bản web không cần máy chủ nên chạy 24/7. Phần phân đoạn SAM chỉ có khi chạy backend trên máy tính (xem README).
             </p>
