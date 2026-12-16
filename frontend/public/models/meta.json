@@ -150,8 +150,8 @@
    "file": "waste.onnx",
    "weights": "ecoai-waste.pt",
    "imgsz": 416,
-   "hash": "65a3592db90f",
-   "size": 6404605,
+   "hash": "396eb3f5108f",
+   "size": 19020161,
    "names": [
     "biodegradable",
     "cardboard",

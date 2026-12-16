@@ -146,7 +146,7 @@ Không có bộ weights “rác thải” chính thức để tải về. Có ba
    Khi xong, script chép `best.pt` vào `ai/weights/yolo/ecoai-waste.pt`.
    Tuỳ chọn thêm: `--workers`, `--patience` (dừng sớm, mặc định 15), `--cache ram|disk|none`.
 
-   **Công thức đã dùng cho model hiện tại (v2, 11 lớp).** Huấn luyện hai bước:
+   **Công thức đã dùng cho model hiện tại (v3, 11 lớp).** Huấn luyện ba bước:
 
    - **Bước 1 (v1, 6 lớp):** dataset [Garbage Classification 3](https://universe.roboflow.com/material-identification/garbage-classification-3) của Roboflow (CC BY 4.0, bản trên Hugging Face `keremberke/garbage-object-detection`), gồm biodegradable, cardboard, glass, metal, paper, plastic.
      ```powershell
@@ -161,18 +161,30 @@ Không có bộ weights “rác thải” chính thức để tải về. Có ba
      copy ai\weights\yolo\ecoai-waste.pt ai\weights\yolo\ecoai-waste-v1.pt
      python ai/yolo/train.py --data D:/datasets/ecoai-combined/data.yaml --model ai/weights/yolo/ecoai-waste-v1.pt --epochs 20 --imgsz 416 --batch 16 --device cpu --workers 6 --cache ram --name ecoai-waste-v2
      ```
+   - **Bước 3 (v3, model lớn hơn):** gộp thêm dataset [TACO](http://tacodataset.org) (CC BY 4.0, 1.500 ảnh rác ngoài đường; pin bị bỏ vì là rác nguy hại do YOLOE đảm nhận) và train **YOLO11s** từ đầu (trọng số COCO) trong 30 epoch.
+     ```powershell
+     # COCO_format.zip của TACO (bản Hugging Face Zesky665/TACO) giải nén vào D:/datasets/taco/raw
+     python ai/yolo/prepare_combined_dataset.py --garbage D:/datasets/garbage-cls3/yolo_split --mrs D:/datasets/mrs-trash/zips --taco D:/datasets/taco/raw --out D:/datasets/ecoai-combined-v3
+     python ai/yolo/train.py --data D:/datasets/ecoai-combined-v3/data.yaml --model yolo11s.pt --epochs 30 --imgsz 416 --batch 16 --device cpu --workers 6 --cache disk --name ecoai-waste-v3
+     ```
 
-   Thời gian trên CPU Ryzen 7 8745H: bước 1 khoảng 6 giờ, bước 2 khoảng 7,8 giờ (17.100 ảnh train). Kết quả:
+   Thời gian trên CPU Ryzen 7 8745H: bước 1 khoảng 6 giờ, bước 2 khoảng 7,8 giờ (17.100 ảnh train), bước 3 khoảng 43 giờ (18.375 ảnh train). Kết quả, mọi model chạy ở 416 px:
 
    | Tập kiểm tra | Model | Precision | Recall | mAP50 | mAP50-95 |
    |---|---|---|---|---|---|
    | Garbage val, 6 lớp (1.256 ảnh) | v1 | 0,74 | 0,58 | 0,656 | 0,460 |
    | Garbage val, 6 lớp (1.256 ảnh) | v2 | 0,73 | 0,58 | 0,655 | 0,464 |
-   | Gộp, 11 lớp (2.649 ảnh) | v2 | 0,73 | 0,60 | **0,672** | 0,527 |
+   | Garbage val, 6 lớp (1.256 ảnh) | v3 | 0,76 | 0,61 | **0,684** | 0,495 |
+   | Gộp, 11 lớp (2.649 ảnh) | v2 | 0,73 | 0,60 | 0,672 | 0,527 |
+   | Gộp, 11 lớp (2.649 ảnh) | v3 | 0,76 | 0,67 | **0,732** | 0,600 |
+   | Gộp + TACO (2.874 ảnh) | v2 | 0,71 | 0,54 | 0,601 | 0,471 |
+   | Gộp + TACO (2.874 ảnh) | v3 | 0,75 | 0,61 | **0,681** | 0,554 |
 
-   - **v2 không kém v1 ở 6 lớp cũ** và nhận thêm 5 lớp mới.
-   - **mAP50 theo lớp (v2):** textile 0,81, leather 0,78, glass 0,77, trash 0,75, wood 0,67, plastic 0,64, ceramic 0,63, cardboard 0,63, paper 0,61, metal 0,56, biodegradable 0,56.
-   - **Model tự chạy ở cỡ ảnh lúc huấn luyện** (416 px, đọc từ checkpoint), không theo `YOLO_IMGSZ`. Chạy ở 640 px thì mAP50 giảm từ 0,672 xuống 0,52.
+   - **v3 tốt hơn v2 ở cả ba tập và ở mọi lớp.** Cả pipeline (thêm model phụ, YOLOE và luật gộp, 800 ảnh): precision 0,749 → 0,778, recall 0,354 → 0,357, box YOLOE nhận nhầm 17 → 15.
+   - **mAP50 theo lớp (v3, tập Gộp + TACO):** leather 0,88, textile 0,87, wood 0,73, ceramic 0,72, glass 0,72, paper 0,66, plastic 0,64, metal 0,62, cardboard 0,62, biodegradable 0,57, trash 0,47.
+   - **Đánh đổi:** v3 nặng 19 MB (v2: 6,5 MB) và chậm khoảng 2,3 lần trên CPU (34 ms so với 15 ms mỗi ảnh khi đo theo lô).
+   - Bản cũ giữ ở `ai/weights/yolo/ecoai-waste-v1.pt` và `ecoai-waste-v2.pt` (không commit).
+   - **Model tự chạy ở cỡ ảnh lúc huấn luyện** (416 px, đọc từ checkpoint), không theo `YOLO_IMGSZ`. Với v2, chạy ở 640 px thì mAP50 giảm từ 0,672 xuống 0,52.
 
    Con người, đồ điện tử và các vật dụng khác do **model phụ** đảm nhận (mục 5.3).
 3. **Chỉ để thử nhanh:** dùng model COCO. Model này nhận ra chai, cốc, chuối, điện thoại… nhưng **không** được huấn luyện cho rác thải.
@@ -292,8 +304,8 @@ Hugging Face hiện yêu cầu gói PRO cho Docker Space, nên site Netlify **ht
 - **GPU hoặc CPU:** nếu trình duyệt có WebGPU (Chrome/Edge mới) thì chạy trên card đồ họa, không thì chạy WebAssembly đa luồng (nhờ header COOP/COEP). Model nào WebGPU lỗi sẽ tự chuyển về CPU; trang Cài đặt có công tắc ép dùng CPU.
 - **Phân đoạn:** MobileSAM (`frontend/src/services/local/sam.ts`) cho mask, polygon và diện tích như backend. Mask kém chi tiết hơn SAM 2.1 của backend một chút. Tắt được trong Cài đặt.
 - **Lưu trữ:** lịch sử, thống kê và cài đặt nằm trong IndexedDB / localStorage của từng trình duyệt.
-- **Tải lần đầu:** khoảng 75 MB model (fp16, gồm 25 MB MobileSAM) và 15–29 MB WebAssembly, trình duyệt lưu lại cho lần sau.
-- **Tốc độ** (Ryzen 7 8745H, ảnh 810×1080, 4 người): ba model YOLO khoảng 0,3 giây trên GPU Radeon 780M (1,1 giây trên CPU 4 luồng), SAM thêm khoảng 0,5 giây. Điện thoại chậm hơn.
+- **Tải lần đầu:** khoảng 86 MB model (fp16, gồm 19 MB model rác và 25 MB MobileSAM) và 15–29 MB WebAssembly, trình duyệt lưu lại cho lần sau.
+- **Tốc độ** (Ryzen 7 8745H, ảnh 810×1080, 4 người): ba model YOLO khoảng 0,3 giây trên GPU Radeon 780M (1,1 giây trên CPU 4 luồng), SAM thêm khoảng 0,5 giây. Riêng model rác v3 mất khoảng 50 ms trên GPU và 170 ms trên CPU. Điện thoại chậm hơn.
 
 Sau khi train lại hoặc đổi model, tạo lại file cho web rồi commit thư mục `frontend/public/models/`:
 
